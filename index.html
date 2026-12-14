@@ -6,6 +6,7 @@
 <title>لوحة إدارة الكلية</title>
 <meta name="theme-color" content="#1f5fa8">
 <link rel="manifest" href="manifest.json">
+<link rel="preload" as="image" href="owl.webp">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="tokens.css">
@@ -153,7 +154,7 @@ input:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 var(-
 
 .demo{position:fixed;opacity:.96;inset-inline-start:var(--space-stack-md);bottom:var(--space-stack-md);z-index:20;display:flex;gap:var(--space-stack-xs);align-items:center;
   background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-chip);padding:4px 10px;box-shadow:var(--elev-low);font-size:var(--type-caption-size);color:var(--text-secondary)}
-.demo select{font:inherit;border:1px solid var(--border);border-radius:var(--radius-xs);padding:2px 6px;background:var(--surface);color:var(--text-primary);min-height:32px}
+.demo select{font:inherit;border:1px solid var(--border);border-radius:var(--radius-xs);padding:2px 8px;background:var(--surface);color:var(--text-primary);min-height:44px;min-width:96px}
 
 @media (min-width:900px){
   .shell{flex-direction:row}
@@ -169,7 +170,7 @@ input:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 var(-
 </style>
 </head>
 <body>
-<div id="app"></div>
+<main id="app"></main>
 <script>
 'use strict';
 
@@ -381,7 +382,7 @@ function shell(activeId, body) {
     </div>
   </div>
   <div class="demo">حالة العرض
-    <select id="demoSel">
+    <select id="demoSel" aria-label="حالة العرض التجريبي">
       <option value="data"${DEMO === 'data' ? ' selected' : ''}>البيانات</option>
       <option value="loading"${DEMO === 'loading' ? ' selected' : ''}>تحميل</option>
       <option value="empty"${DEMO === 'empty' ? ' selected' : ''}>فارغ</option>
@@ -552,7 +553,11 @@ function splash() {
   if (done) return;
   const el = document.createElement('div');
   el.className = 'splash';
-  el.innerHTML = `<img src="${reduce ? 'owl-static.png' : 'owl.webp'}" alt="">`;
+  el.innerHTML = `<img src="owl-static.png" width="320" height="320" alt="شعار الكلية">`;
+  if (!reduce) {
+    const anim = new Image(); anim.src = 'owl.webp';
+    anim.onload = () => { const i = el.querySelector('img'); if (i) { i.src = 'owl.webp'; } };
+  }
   document.body.appendChild(el);
   sessionStorage.setItem('splash_done', '1');
   setTimeout(() => { el.classList.add('fade'); setTimeout(() => el.remove(), 300); }, 1600);
