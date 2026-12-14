@@ -509,7 +509,7 @@ function shell(activeId, body) {
     <div class="main">
       <div class="bar">
         <div style="display:flex;align-items:center;gap:10px">
-          <button class="owl-fab" id="owlFab" type="button" aria-label="نور: اضغط لتكلميني">${OWL_SVG}</button>
+          ${activeId === 'guide' ? '' : `<button class="owl-fab" id="owlFab" type="button" aria-label="نور: اضغط لتكلميني">${OWL_SVG}</button>`}
           <button class="menu-btn" id="menuBtn" aria-label="القائمة">${svg('grid')}<span>القائمة</span></button>
           <div><h1>${esc(cur ? cur.title : 'لوحة التحكم')}</h1><div class="crumb">لوحة الإدارة ‹ ${esc(cur ? cur.title : '')}</div></div>
         </div>
