@@ -268,10 +268,10 @@ const DATA = {
     { k: 'المنطقة الزمنية', v: 'توقيت القاهرة' }
   ],
   status: [
-    { name: 'خدمة بيانات الطلاب', value: '١٤٢', unit: 'مللي ثانية', at: '١٢:٤٠', limit: 'أقل من ٣٠٠', ok: true },
-    { name: 'خدمة الدرجات', value: '٣١٨', unit: 'مللي ثانية', at: '١٢:٤٠', limit: 'أقل من ٣٠٠', ok: false },
-    { name: 'خدمة الحضور', value: '٠٫٤٪', unit: 'نسبة الأخطاء', at: '١٢:٤٠', limit: 'أقل من ١٪', ok: true },
-    { name: 'خدمة التقارير', value: '—', unit: 'لا يوجد قياس', at: '—', limit: 'أقل من ٥ ثوانٍ', ok: null }
+    { name: 'خدمة بيانات الطلاب', metric: 'زمن الاستجابة', value: 142, unit: 'مللي ثانية', at: '١٢:٤٠', limit: 300 },
+    { name: 'خدمة الدرجات', metric: 'زمن الاستجابة', value: 318, unit: 'مللي ثانية', at: '١٢:٤٠', limit: 300 },
+    { name: 'خدمة الحضور', metric: 'نسبة الأخطاء', value: 0.4, unit: '٪', at: '١٢:٤٠', limit: 1 },
+    { name: 'خدمة التقارير', metric: 'زمن الاستجابة', value: null, unit: 'مللي ثانية', at: null, limit: 5000 }
   ]
 };
 
@@ -381,14 +381,14 @@ function shell(activeId, body) {
       <div class="content" id="view">${body}</div>
     </div>
   </div>
-  <div class="demo">حالة العرض
+  ${new URLSearchParams(location.search).has('debug') ? `<div class="demo">حالة العرض
     <select id="demoSel" aria-label="حالة العرض التجريبي">
       <option value="data"${DEMO === 'data' ? ' selected' : ''}>البيانات</option>
       <option value="loading"${DEMO === 'loading' ? ' selected' : ''}>تحميل</option>
       <option value="empty"${DEMO === 'empty' ? ' selected' : ''}>فارغ</option>
       <option value="error"${DEMO === 'error' ? ' selected' : ''}>خطأ</option>
     </select>
-  </div>`;
+  </div>` : ''}`;
 }
 
 function afterRender() {
@@ -505,11 +505,20 @@ function statusView() {
   if (DEMO === 'loading') return skeleton();
   if (DEMO === 'error') return errorBox('تعذّر تحميل صفحة الحالة', 'لم تستجب خدمة القياس في الوقت المتوقع.');
   if (DEMO === 'empty') return emptyBox('لا توجد قياسات', 'لم تُسجَّل أي قياسات لهذا اليوم.');
-  const state = (s) => s.ok === null ? ['غير معروف', 'idle'] : (s.ok ? ['سليم', 'ok'] : ['تجاوز الحد', 'bad']);
+  const arNum = (v) => v === null ? '—' : AR(String(v).replace('.', '٫'));
+  const judged = DATA.status.map(s => {
+    if (s.value === null) return { ...s, state: ['غير معروف', 'idle'] };
+    const ok = s.value < s.limit;
+    return { ...s, state: ok ? ['سليم', 'ok'] : ['تجاوز الحد', 'bad'] };
+  });
   return `<div class="panel">
-    <div class="panel-head"><div><h2>حالة الخدمات</h2><p class="sub">الحالة محسوبة من القياس والحد، وليست مكتوبة يدويًا</p></div>${chip('آخر قياس ١٢:٤٠', 'idle')}</div>
-    <div class="tbl-wrap"><table><thead><tr><th>الخدمة</th><th>القياس</th><th>الوحدة</th><th>وقت القياس</th><th>الحد</th><th>الحالة</th></tr></thead>
-    <tbody>${DATA.status.map(s => { const st = state(s); return `<tr><td>${esc(s.name)}</td><td class="num">${esc(s.value)}</td><td>${esc(s.unit)}</td><td class="num">${esc(s.at)}</td><td>${esc(s.limit)}</td><td><span class="pill ${st[1]}">${esc(st[0])}</span></td></tr>`; }).join('')}</tbody></table></div>
+    <div class="panel-head"><div><h2>حالة الخدمات</h2><p class="sub">الحالة محسوبة من القياس والحد، وليست مكتوبة يدويًا</p></div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>الخدمة</th><th>القياس</th><th>آخر قياس</th><th>الحد</th><th>الحالة</th></tr></thead>
+    <tbody>${judged.map(s => `<tr><td data-label="الخدمة">${esc(s.name)}</td>
+      <td data-label="القياس">${s.value === null ? 'لا يوجد قياس' : esc(s.metric) + ': ' + arNum(s.value) + ' ' + esc(s.unit)}</td>
+      <td data-label="آخر قياس" class="num">${s.at ? 'آخر قياس: ' + esc(s.at) : 'لا يوجد قياس'}</td>
+      <td data-label="الحد">الحد: أقل من ${arNum(s.limit)} ${esc(s.unit)}</td>
+      <td data-label="الحالة"><span class="pill ${s.state[1]}">${esc(s.state[0])}</span></td></tr>`).join('')}</tbody></table></div>
     <p class="note" style="padding:12px 16px">«غير معروف» تعني أنه لا يوجد قياس أصلًا، ولا يجوز اعتبارها سليمة.</p>
   </div>`;
 }
