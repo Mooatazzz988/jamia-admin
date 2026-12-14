@@ -202,7 +202,8 @@ input:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 var(-
 .owl-bubble .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .owl-bubble .chip{height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);
   font:inherit;font-size:12px;color:var(--text-secondary);cursor:pointer}
-.login .login-owl{width:132px;margin:0 auto var(--space-stack-md);cursor:pointer}
+.login .login-owl{width:200px;margin:0 auto var(--space-stack-md);cursor:pointer}
+.login .login-owl .owl ellipse[cy="242"]{fill:transparent}
 @keyframes owl-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-8px)}70%{transform:translateY(-2px)}}
 .owl.hop .float{animation:owl-hop .9s ease-in-out 1}
 @media (prefers-reduced-motion: reduce){.owl.hop .float{animation:none}}
@@ -565,7 +566,6 @@ function afterRender() {
 function loginView() {
   return `<div class="login-wrap"><form class="login" id="loginForm">
     <div class="login-owl">${OWL_SVG}</div>
-    <img class="mark-img" src="icon-192.png" alt="شعار الكلية" width="48" height="48">
     <p class="college">كلية التربية</p>
     <h1>لوحة الإدارة</h1>
     <p class="sub">تسجيل الدخول · عرض تجريبي ببيانات وهمية</p>
