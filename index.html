@@ -516,7 +516,7 @@ function statusView() {
     <div class="tbl-wrap"><table><thead><tr><th>الخدمة</th><th>القياس</th><th>آخر قياس</th><th>الحد</th><th>الحالة</th></tr></thead>
     <tbody>${judged.map(s => `<tr><td data-label="الخدمة">${esc(s.name)}</td>
       <td data-label="القياس">${s.value === null ? 'لا يوجد قياس' : esc(s.metric) + ': ' + arNum(s.value) + ' ' + esc(s.unit)}</td>
-      <td data-label="آخر قياس" class="num">${s.at ? 'آخر قياس: ' + esc(s.at) : 'لا يوجد قياس'}</td>
+      <td data-label="آخر قياس" class="num">${s.at ? 'آخر قياس: ' + esc(s.at) : '—'}</td>
       <td data-label="الحد">الحد: أقل من ${arNum(s.limit)} ${esc(s.unit)}</td>
       <td data-label="الحالة"><span class="pill ${s.state[1]}">${esc(s.state[0])}</span></td></tr>`).join('')}</tbody></table></div>
     <p class="note" style="padding:12px 16px">«غير معروف» تعني أنه لا يوجد قياس أصلًا، ولا يجوز اعتبارها سليمة.</p>
