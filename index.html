@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة إدارة الكلية</title>
+<meta name="theme-color" content="#1f5fa8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f3f5f9;--surface:#fff;--line:#e2e7ef;--line-strong:#ccd5e1;
+  --ink:#121a28;--ink-2:#47566b;--ink-3:#7a889d;
+  --brand:#1f5fa8;--brand-2:#17497f;--brand-soft:#e9f1fa;
+  --ok:#15764a;--ok-soft:#e6f4ec;--warn:#8a5a00;--warn-soft:#fdf3e0;--danger:#a32323;--danger-soft:#fbeaea;
+  --r:14px;--r-sm:10px;--r-pill:999px;--sp:16px;--sp-sm:10px;--sp-lg:24px;
+  --fs-title:21px;--fs-head:15px;--fs-body:14px;--fs-meta:12.5px;
+  --shadow:0 8px 26px rgba(18,38,66,.07);
+  --nav-w:236px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-size:var(--fs-body);line-height:1.8;
+  font-family:"Segoe UI","Noto Naskh Arabic","Cairo",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--brand);text-decoration:none}
+button{font:inherit}
+
+/* ── الشل ─────────────────────────────────────────────────────────────── */
+.shell{display:grid;grid-template-columns:var(--nav-w) 1fr;min-height:100vh}
+.nav{background:#fff;border-inline-end:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 16px}
+.brand .mark{width:38px;height:38px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.brand b{display:block;font-size:14.5px;line-height:1.3}
+.brand span{font-size:11.5px;color:var(--ink-3)}
+.nav ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.nav a{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--r-sm);color:var(--ink-2);font-weight:600;font-size:13.5px}
+.nav a:hover{background:#f5f7fb}
+.nav a.on{background:var(--brand-soft);color:var(--brand-2)}
+.nav .ico{width:18px;text-align:center;font-size:15px;flex:none;opacity:.85}
+.nav .sep{margin:12px 10px 6px;font-size:11px;color:var(--ink-3);font-weight:700}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar h1{font-size:var(--fs-title);margin:0;font-weight:700;letter-spacing:-.2px}
+.bar .crumb{font-size:var(--fs-meta);color:var(--ink-3)}
+.bar .who{font-size:12.5px;color:var(--ink-3)}
+.content{padding:20px 20px 80px;max-width:1000px;width:100%}
+
+/* ── عناصر ───────────────────────────────────────────────────────────── */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.panel+.panel{margin-top:var(--sp)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp);padding:var(--sp);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.panel-head h2{margin:0;font-size:var(--fs-head);font-weight:700}
+.panel-head .sub{font-size:var(--fs-meta);color:var(--ink-3);margin:2px 0 0}
+.panel-body{padding:var(--sp)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;border-radius:var(--r-pill);padding:5px 12px;white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.idle{color:var(--ink-3);background:#eef1f5}
+.chip.ok{color:var(--ok);background:var(--ok-soft)}
+.chip.warn{color:var(--warn);background:var(--warn-soft)}
+.chip.bad{color:var(--danger);background:var(--danger-soft)}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:var(--r-pill);padding:2px 9px}
+.pill.ok{color:var(--ok);background:var(--ok-soft)}.pill.warn{color:var(--warn);background:var(--warn-soft)}
+.pill.bad{color:var(--danger);background:var(--danger-soft)}.pill.idle{color:var(--ink-3);background:#eef1f5}
+
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:start;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:var(--fs-meta);color:var(--ink-3);font-weight:600;background:#fafbfd;white-space:nowrap}
+td{font-weight:600}
+tbody tr:hover{background:#fafcff}
+tbody tr{cursor:pointer}
+tr:last-child td{border-bottom:0}
+.num{font-variant-numeric:tabular-nums}
+.tbl-wrap{overflow-x:auto}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp) var(--sp-lg)}
+.field{min-width:0}
+.k{font-size:var(--fs-meta);color:var(--ink-3);margin:0 0 2px}
+.v{margin:0;font-weight:600;overflow-wrap:anywhere}
+.v.muted{font-weight:500;color:var(--ink-3)}
+.span2{grid-column:1/-1}
+
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp)}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.stat .n{font-size:26px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.stat .l{font-size:var(--fs-meta);color:var(--ink-3)}
+.stat .d{font-size:11.5px;color:var(--ok);font-weight:700;margin-top:4px}
+
+.docs{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-sm)}
+.docs li{display:flex;align-items:center;justify-content:space-between;gap:var(--sp);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px}
+.docs .name{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0}
+.docs .name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-ico{width:16px;height:20px;border:2px solid var(--ink-3);border-radius:3px;flex:none;position:relative}
+.doc-ico::after{content:"";position:absolute;inset-inline-start:3px;top:5px;width:8px;height:2px;background:var(--ink-3);box-shadow:0 4px 0 var(--ink-3)}
+.docs .meta{font-size:var(--fs-meta);color:var(--ink-3);flex:none;font-variant-numeric:tabular-nums}
+
+.actions{display:flex;gap:var(--sp-sm);flex-wrap:wrap;padding:var(--sp);border-top:1px solid var(--line);background:#fbfcfe}
+.btn{border-radius:var(--r-sm);padding:9px 16px;border:1px solid transparent;font-weight:700;cursor:pointer}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.ghost{background:#fff;border-color:var(--line-strong);color:var(--ink-2)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.note{font-size:var(--fs-meta);color:var(--ink-3);margin:0;line-height:1.9}
+
+.skel{display:grid;gap:12px}
+.skel span{display:block;height:14px;border-radius:6px;background:linear-gradient(90deg,#eef1f5 25%,#e3e8ef 37%,#eef1f5 63%);background-size:400% 100%;animation:sh 1.4s ease-in-out infinite}
+.skel span:nth-child(1){width:38%;height:20px}.skel span:nth-child(2){width:64%}.skel span:nth-child(3){width:52%}
+.skel span:nth-child(4){width:70%}.skel span:nth-child(5){width:45%}
+@keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
+.state{text-align:center;padding:44px 18px}
+.state .ico{width:40px;height:40px;border-radius:50%;border:3px solid var(--brand);display:grid;place-items:center;margin:0 auto 12px;position:relative}
+.state .ico::after{content:"";width:14px;height:2px;background:var(--brand)}
+.state.error .ico{border-color:var(--danger);border-radius:var(--r);background:var(--danger-soft)}
+.state.error .ico::after{display:none}
+.state.error .ico::before{content:"!";color:var(--danger);font-weight:800}
+.state h3{margin:0 0 6px;font-size:16px}
+.state p{margin:0 auto;max-width:46ch;color:var(--ink-2)}
+
+/* ── الدخول ──────────────────────────────────────────────────────────── */
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,#eef3fa,#f7f9fc)}
+.login{width:100%;max-width:380px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 20px 50px rgba(18,38,66,.1)}
+.login .mark{width:46px;height:46px;border-radius:14px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;margin-bottom:14px}
+.login h1{font-size:19px;margin:0 0 4px}
+.login p.sub{margin:0 0 18px;color:var(--ink-3);font-size:var(--fs-meta)}
+label{display:block;font-size:var(--fs-meta);color:var(--ink-3);margin:12px 0 4px;font-weight:600}
+input{width:100%;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:10px 12px;font:inherit;background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--brand)}
+.login .btn{width:100%;margin-top:18px;padding:11px}
+
+/* ── شريط العرض التجريبي ─────────────────────────────────────────────── */
+.demo{position:fixed;inset-inline-start:12px;bottom:12px;z-index:20;display:flex;gap:6px;align-items:center;
+  background:#fff;border:1px solid var(--line-strong);border-radius:var(--r-pill);padding:6px 10px;box-shadow:var(--shadow);font-size:11.5px;color:var(--ink-3)}
+.demo select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:#fff;color:var(--ink)}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .nav{position:fixed;inset-inline-start:0;top:0;bottom:0;width:min(78vw,280px);transform:translateX(110%);transition:transform .22s ease;z-index:30;box-shadow:0 0 40px rgba(0,0,0,.18)}
+  html[dir="rtl"] .nav{transform:translateX(110%)}
+  .nav.open{transform:none}
+  .scrim{position:fixed;inset:0;background:rgba(10,20,35,.35);z-index:25;display:none}
+  .scrim.on{display:block}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .content{padding:14px 14px 80px}
+  .grid2{grid-template-columns:1fr}
+  .menu-btn{display:inline-flex !important}
+}
+.menu-btn{display:none;align-items:center;gap:6px;border:1px solid var(--line-strong);background:#fff;border-radius:var(--r-sm);padding:7px 10px;font-weight:700;color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){.nav{transition:none}.skel span{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════════════════════════════════
+   بيانات وهمية. لا تحوي رقمًا قوميًا ولا هاتفًا ولا بريدًا، ولا خطوات
+   إجرائية غير موجودة. كل الأسماء والأرقام للعرض فقط.
+   ══════════════════════════════════════════════════════════════════════ */
+const DEPARTMENTS = ['علم النفس التربوي', 'المناهج وطرق التدريس', 'أصول التربية', 'التربية الخاصة', 'تكنولوجيا التعليم'];
+
+const DATA = {
+  students: [
+    { id: 'ST-2026-1043', name: 'أحمد سيد إبراهيم', program: 'إعداد معلمين', year: 'الثانية', status: ['نشط', 'ok'], gpa: '3.2', credits: '64' },
+    { id: 'ST-2026-1044', name: 'مريم حسن علي', program: 'إرشاد نفسي', year: 'الثالثة', status: ['نشط', 'ok'], gpa: '3.7', credits: '96' },
+    { id: 'ST-2026-1051', name: 'كريم مصطفى فتحي', program: 'تربية خاصة', year: 'الأولى', status: ['موقوف', 'warn'], gpa: '2.1', credits: '28' },
+    { id: 'ST-2026-1062', name: 'نور الهدى سامي', program: 'إعداد معلمين', year: 'الرابعة', status: ['منسحب', 'bad'], gpa: '3.0', credits: '118' },
+    { id: 'ST-2026-1077', name: 'يوسف عادل رشاد', program: 'تكنولوجيا تعليم', year: 'الثانية', status: ['نشط', 'ok'], gpa: '3.4', credits: '62' },
+    { id: 'ST-2026-1080', name: 'هبة طارق منير', program: 'إرشاد نفسي', year: 'الأولى', status: ['نشط', 'ok'], gpa: '3.9', credits: '30' }
+  ],
+  faculty: [
+    { id: 'FT-2026-0418', name: 'سارة عبد الرحمن محمود', rank: 'مدرس مساعد', dept: 'علم النفس التربوي', active: ['نشط', 'ok'],
+      bio: 'باحثة في علم النفس التربوي، عملت على برامج التدخل المبكر في المدارس الحكومية، ولها مشاركات في تدريب المعلمين.',
+      office: 'مبنى ب — الدور الثاني — ٢٠٤', submittedAt: '١٢ ديسمبر ٢٠٢٦', requestStatus: 'قيد المراجعة',
+      documents: [ { name: 'السيرة الذاتية', type: 'PDF', size: '٢٤٠ ك.ب' }, { name: 'شهادة الدكتوراه', type: 'PDF', size: '١٫١ م.ب' } ] },
+    { id: 'FT-2026-0419', name: 'خالد فؤاد عبد الله', rank: 'أستاذ مساعد', dept: 'المناهج وطرق التدريس', active: ['نشط', 'ok'],
+      bio: 'متخصص في تصميم المناهج وتقويمها، وأشرف على عدة مشروعات لتطوير مناهج التعليم الأساسي.', office: '', submittedAt: '١٠ ديسمبر ٢٠٢٦',
+      requestStatus: 'قيد المراجعة', documents: [ { name: 'السيرة الذاتية', type: 'PDF', size: '٣١٠ ك.ب' } ] },
+    { id: 'FT-2026-0420', name: 'منى شاكر حسن', rank: 'مدرس', dept: 'التربية الخاصة', active: ['نشط', 'ok'],
+      bio: 'تعمل في مجال صعوبات التعلم والتشخيص التربوي، ولها خبرة ميدانية في مدارس الدمج.', office: 'مبنى أ — الدور الأول — ١١٢',
+      submittedAt: '٨ ديسمبر ٢٠٢٦', requestStatus: 'قيد المراجعة', documents: [] },
+    { id: 'FT-2026-0421', name: 'أحمد لطفي سعيد', rank: 'أستاذ', dept: 'تكنولوجيا التعليم', active: ['غير نشط', 'idle'],
+      bio: 'أستاذ تكنولوجيا التعليم، اهتم بتوظيف الأدوات الرقمية في التدريس الجامعي.', office: 'مبنى ج — الدور الثالث — ٣٠٦',
+      submittedAt: '٥ ديسمبر ٢٠٢٦', requestStatus: 'قيد المراجعة', documents: [] },
+    { id: 'FT-2026-0422', name: 'هالة نبيل يوسف', rank: 'مدرس مساعد', dept: 'أصول التربية', active: ['نشط', 'ok'],
+      bio: 'باحثة في فلسفة التربية وأخلاقيات المهنة، وشاركت في إعداد أدلة إرشادية للمعلمين.', office: '',
+      submittedAt: '٣ ديسمبر ٢٠٢٦', requestStatus: 'قيد المراجعة', documents: [] }
+  ],
+  sections: [
+    { code: 'SEC-201', course: 'مدخل إلى علم النفس', faculty: 'سارة عبد الرحمن', capacity: '٦٠', enrolled: '٥٨', status: ['مكتملة تقريبًا', 'warn'] },
+    { code: 'SEC-202', course: 'مناهج البحث التربوي', faculty: 'خالد فؤاد', capacity: '٤٥', enrolled: '٤١', status: ['متاحة', 'ok'] },
+    { code: 'SEC-203', course: 'صعوبات التعلم', faculty: 'منى شاكر', capacity: '٣٠', enrolled: '٣٠', status: ['مكتملة', 'bad'] },
+    { code: 'SEC-204', course: 'تقنيات التعليم الرقمي', faculty: 'أحمد لطفي', capacity: '٥٠', enrolled: '٢٢', status: ['متاحة', 'ok'] },
+    { code: 'SEC-205', course: 'الإرشاد الأسري', faculty: 'هالة نبيل', capacity: '٣٥', enrolled: '١٩', status: ['متاحة', 'ok'] }
+  ],
+  courses: [
+    { code: 'CRS-110', name: 'مدخل إلى علم النفس', dept: 'علم النفس التربوي', hours: '٣', year: 'الأولى', sections: '٢' },
+    { code: 'CRS-210', name: 'مناهج البحث التربوي', dept: 'المناهج وطرق التدريس', hours: '٢', year: 'الثانية', sections: '١' },
+    { code: 'CRS-305', name: 'صعوبات التعلم', dept: 'التربية الخاصة', hours: '٣', year: 'الثالثة', sections: '١' },
+    { code: 'CRS-320', name: 'تقنيات التعليم الرقمي', dept: 'تكنولوجيا التعليم', hours: '٢', year: 'الثالثة', sections: '١' },
+    { code: 'CRS-401', name: 'الإرشاد الأسري', dept: 'أصول التربية', hours: '٣', year: 'الرابعة', sections: '١' }
+  ],
+  schedule: [
+    { day: 'السبت', time: '٨:٣٠ – ١٠:٠٠', course: 'مناهج البحث التربوي', room: 'قاعة ١٢', lecturer: 'خالد فؤاد' },
+    { day: 'السبت', time: '١٠:١٥ – ١١:٤٥', course: 'مدخل إلى علم النفس', room: 'قاعة ٧', lecturer: 'سارة عبد الرحمن' },
+    { day: 'الاثنين', time: '٨:٣٠ – ١٠:٠٠', course: 'تقنيات التعليم الرقمي', room: 'معمل ٣', lecturer: 'أحمد لطفي' },
+    { day: 'الأربعاء', time: '١٢:٠٠ – ١:٣٠', course: 'صعوبات التعلم', room: 'قاعة ٩', lecturer: 'منى شاكر' },
+    { day: 'الخميس', time: '١٠:١٥ – ١١:٤٥', course: 'الإرشاد الأسري', room: 'قاعة ٤', lecturer: 'هالة نبيل' }
+  ],
+  attendance: [
+    { id: 'ST-2026-1043', name: 'أحمد سيد إبراهيم', status: ['حاضر', 'ok'], absences: '١', pct: '٩٤٪' },
+    { id: 'ST-2026-1044', name: 'مريم حسن علي', status: ['حاضر', 'ok'], absences: '٠', pct: '١٠٠٪' },
+    { id: 'ST-2026-1051', name: 'كريم مصطفى فتحي', status: ['غائب', 'bad'], absences: '٦', pct: '٦٨٪' },
+    { id: 'ST-2026-1062', name: 'نور الهدى سامي', status: ['متأخر', 'warn'], absences: '٣', pct: '٨١٪' },
+    { id: 'ST-2026-1077', name: 'يوسف عادل رشاد', status: ['حاضر', 'ok'], absences: '٢', pct: '٨٩٪' }
+  ],
+  grades: [
+    { id: 'ST-2026-1043', name: 'أحمد سيد إبراهيم', work: '٢٨', exam: '٤٨', total: '٧٦', grade: ['جيد', 'ok'] },
+    { id: 'ST-2026-1044', name: 'مريم حسن علي', work: '٣٠', exam: '٥٢', total: '٨٢', grade: ['جيد جدًا', 'ok'] },
+    { id: 'ST-2026-1051', name: 'كريم مصطفى فتحي', work: '١٢', exam: '١٩', total: '٣١', grade: ['راسب', 'bad'] },
+    { id: 'ST-2026-1062', name: 'نور الهدى سامي', work: '—', exam: '—', total: '—', grade: ['محروم', 'warn'] },
+    { id: 'ST-2026-1077', name: 'يوسف عادل رشاد', work: '٢٥', exam: '٤١', total: '٦٦', grade: ['مقبول', 'ok'] }
+  ],
+  exams: [
+    { id: 'EX-301', course: 'مدخل إلى علم النفس', type: 'نظري', date: '٢٠ ديسمبر ٢٠٢٦', room: 'قاعة الامتحانات ١', status: ['مجدول', 'ok'] },
+    { id: 'EX-302', course: 'مناهج البحث التربوي', type: 'نظري', date: '٢٢ ديسمبر ٢٠٢٦', room: 'قاعة ١٢', status: ['مجدول', 'ok'] },
+    { id: 'EX-303', course: 'صعوبات التعلم', type: 'شفوي', date: '٢٤ ديسمبر ٢٠٢٦', room: 'مكتب ٢٠٤', status: ['قيد الإعداد', 'warn'] },
+    { id: 'EX-304', course: 'تقنيات التعليم الرقمي', type: 'عملي', date: '٢٦ ديسمبر ٢٠٢٦', room: 'معمل ٣', status: ['مجدول', 'ok'] }
+  ],
+  announcements: [
+    { id: 'AN-118', title: 'فتح باب التقديم لبرامج الدراسات العليا', audience: 'كل الكلية', date: '١٢ ديسمبر ٢٠٢٦', status: ['منشور', 'ok'] },
+    { id: 'AN-117', title: 'تعديل مواعيد محاضرات الفرقة الثانية', audience: 'الفرقة الثانية', date: '١١ ديسمبر ٢٠٢٦', status: ['منشور', 'ok'] },
+    { id: 'AN-116', title: 'إغلاق معمل ٣ للصيانة يوم الخميس', audience: 'كل الكلية', date: '١٠ ديسمبر ٢٠٢٦', status: ['منشور', 'ok'] },
+    { id: 'AN-115', title: 'نتيجة أعمال السنة — مسودة', audience: 'أعضاء هيئة التدريس', date: '٩ ديسمبر ٢٠٢٦', status: ['مسودة', 'idle'] }
+  ],
+  reports: [
+    { id: 'RP-01', name: 'تقرير الحضور الأسبوعي', period: 'الأسبوع الثاني — ديسمبر', type: 'حضور', updated: '١٣ ديسمبر ٢٠٢٦' },
+    { id: 'RP-02', name: 'تقرير الدرجات النهائي', period: 'الفصل الأول — ٢٠٢٦', type: 'درجات', updated: '١٢ ديسمبر ٢٠٢٦' },
+    { id: 'RP-03', name: 'تقرير إشغال الشُعب', period: 'الفصل الثاني — ٢٠٢٦', type: 'شُعب', updated: '١١ ديسمبر ٢٠٢٦' },
+    { id: 'RP-04', name: 'تقرير الطلاب الموقوفين', period: 'ديسمبر ٢٠٢٦', type: 'طلاب', updated: '١٠ ديسمبر ٢٠٢٦' }
+  ],
+  settings: [
+    { k: 'اسم الكلية', v: 'كلية التربية' },
+    { k: 'الفصل الدراسي الحالي', v: 'الفصل الثاني — ٢٠٢٦' },
+    { k: 'لغة الواجهة', v: 'العربية (الفصحى)' },
+    { k: 'اتجاه الواجهة', v: 'من اليمين إلى اليسار' },
+    { k: 'المنطقة الزمنية', v: 'توقيت القاهرة' }
+  ],
+  status: [
+    { name: 'خدمة بيانات الطلاب', value: '١٤٢', unit: 'مللي ثانية', at: '١٢:٤٠', limit: 'أقل من ٣٠٠', ok: true },
+    { name: 'خدمة الدرجات', value: '٣١٨', unit: 'مللي ثانية', at: '١٢:٤٠', limit: 'أقل من ٣٠٠', ok: false },
+    { name: 'خدمة الحضور', value: '٠٫٤٪', unit: 'نسبة الأخطاء', at: '١٢:٤٠', limit: 'أقل من ١٪', ok: true },
+    { name: 'خدمة التقارير', value: '—', unit: 'لا يوجد قياس', at: '—', limit: 'أقل من ٥ ثوانٍ', ok: null }
+  ]
+};
+
+/* ══════════════════════════════════════════════════════════════════════
+   الأيقونات: رسوم صغيرة داخل الصفحة، بلا أي خط أيقونات خارجي.
+   ══════════════════════════════════════════════════════════════════════ */
+const ICON = {
+  home: '<path d="M3 10.5 12 3l9 7.5V21H3z"/>',
+  key: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20 12v2"/>',
+  users: '<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="18" cy="9" r="2.4"/><path d="M16 14.4c2.8.3 5 2.4 5 5.6"/>',
+  teacher: '<circle cx="12" cy="7" r="3.4"/><path d="M4.5 21c0-4 3.4-6.6 7.5-6.6S19.5 17 19.5 21"/><path d="M8 3.5 12 2l4 1.5"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  book: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  check: '<path d="M4 12.5 9 17.5 20 6.5"/>',
+  pen: '<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/>',
+  doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+  bell: '<path d="M6 16V10a6 6 0 0 1 12 0v6l2 3H4z"/><path d="M10 21h4"/>',
+  chart: '<path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+  pulse: '<path d="M2 12h4l3-7 4 14 3-7h6"/>',
+  logout: '<path d="M14 4H5v16h9"/><path d="M17 8l4 4-4 4"/><path d="M21 12H9"/>'
+};
+const svg = (name) => `<svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name] || ICON.grid}</svg>`;
+
+/* ══════════════════════════════════════════════════════════════════════
+   الموديولات
+   ══════════════════════════════════════════════════════════════════════ */
+const MODULES = [
+  { id: 'dashboard',     title: 'لوحة التحكم',  icon: 'home',     kind: 'dashboard' },
+  { id: 'students',      title: 'الطلاب',        icon: 'users',    kind: 'table', key: 'students',
+    cols: [ ['id','معرّف الطالب'], ['name','الاسم'], ['program','البرنامج'], ['year','الفرقة'], ['status','الحالة'] ],
+    titleOf: r => r.name, detail: r => [
+      ['معرّف الطالب', r.id], ['الاسم', r.name], ['البرنامج', r.program], ['الفرقة', r.year],
+      ['المعدل التراكمي', r.gpa], ['الساعات المكتسبة', r.credits] ] },
+  { id: 'faculty',       title: 'هيئة التدريس',  icon: 'teacher',  kind: 'table', key: 'faculty',
+    cols: [ ['id','المعرّف'], ['name','الاسم'], ['rank','المسمّى'], ['dept','القسم'], ['active','حالة النشاط'] ],
+    titleOf: r => r.name, detail: r => [
+      ['المعرّف', r.id], ['الاسم', r.name], ['المسمّى', r.rank], ['القسم', r.dept],
+      ['مكان المكتب', r.office || 'غير محدد'], ['حالة النشاط', r.active[0]], ['نبذة', r.bio] ],
+    docsOf: r => r.documents, suggestedOf: r => [ ['تاريخ التقديم', r.submittedAt], ['حالة الطلب', r.requestStatus] ] },
+  { id: 'sections',      title: 'الشُعب',        icon: 'grid',     kind: 'table', key: 'sections',
+    cols: [ ['code','كود الشعبة'], ['course','المقرر'], ['faculty','عضو هيئة التدريس'], ['capacity','السعة'], ['enrolled','المسجّل'], ['status','الحالة'] ],
+    titleOf: r => r.code, detail: r => [ ['كود الشعبة', r.code], ['المقرر', r.course], ['عضو هيئة التدريس', r.faculty], ['السعة', r.capacity], ['المسجّل', r.enrolled], ['الحالة', r.status[0]] ] },
+  { id: 'courses',       title: 'المقررات',      icon: 'book',     kind: 'table', key: 'courses',
+    cols: [ ['code','كود المقرر'], ['name','اسم المقرر'], ['dept','القسم'], ['hours','الساعات'], ['year','الفرقة'] ],
+    titleOf: r => r.name, detail: r => [ ['كود المقرر', r.code], ['اسم المقرر', r.name], ['القسم', r.dept], ['الساعات المعتمدة', r.hours], ['الفرقة', r.year], ['عدد الشُعب', r.sections] ] },
+  { id: 'schedule',      title: 'الجداول',       icon: 'calendar', kind: 'table', key: 'schedule',
+    cols: [ ['day','اليوم'], ['time','الوقت'], ['course','المقرر'], ['room','القاعة'], ['lecturer','المحاضر'] ],
+    titleOf: r => r.course, detail: r => [ ['اليوم', r.day], ['الوقت', r.time], ['المقرر', r.course], ['القاعة', r.room], ['المحاضر', r.lecturer] ] },
+  { id: 'attendance',    title: 'الحضور',        icon: 'check',    kind: 'table', key: 'attendance',
+    cols: [ ['id','معرّف الطالب'], ['name','الاسم'], ['status','الحضور'], ['absences','الغياب التراكمي'], ['pct','النسبة'] ],
+    titleOf: r => r.name, detail: r => [ ['معرّف الطالب', r.id], ['الاسم', r.name], ['حالة الحضور', r.status[0]], ['الغياب التراكمي', r.absences], ['النسبة', r.pct] ] },
+  { id: 'grades',        title: 'الدرجات',       icon: 'pen',      kind: 'table', key: 'grades',
+    cols: [ ['id','معرّف الطالب'], ['name','الاسم'], ['work','أعمال السنة'], ['exam','الامتحان'], ['total','المجموع'], ['grade','التقدير'] ],
+    titleOf: r => r.name, detail: r => [ ['معرّف الطالب', r.id], ['الاسم', r.name], ['أعمال السنة', r.work], ['الامتحان', r.exam], ['المجموع', r.total], ['التقدير', r.grade[0]] ] },
+  { id: 'exams',         title: 'الامتحانات',    icon: 'doc',      kind: 'table', key: 'exams',
+    cols: [ ['id','المعرّف'], ['course','المقرر'], ['type','النوع'], ['date','التاريخ'], ['room','القاعة'], ['status','الحالة'] ],
+    titleOf: r => r.course, detail: r => [ ['المعرّف', r.id], ['المقرر', r.course], ['النوع', r.type], ['التاريخ', r.date], ['القاعة', r.room], ['الحالة', r.status[0]] ] },
+  { id: 'announcements', title: 'الإعلانات',     icon: 'bell',     kind: 'table', key: 'announcements',
+    cols: [ ['title','العنوان'], ['audience','الجمهور'], ['date','تاريخ النشر'], ['status','الحالة'] ],
+    titleOf: r => r.title, detail: r => [ ['العنوان', r.title], ['الجمهور', r.audience], ['تاريخ النشر', r.date], ['الحالة', r.status[0]] ] },
+  { id: 'reports',       title: 'التقارير',      icon: 'chart',    kind: 'table', key: 'reports',
+    cols: [ ['name','التقرير'], ['period','الفترة'], ['type','النوع'], ['updated','آخر تحديث'] ],
+    titleOf: r => r.name, detail: r => [ ['التقرير', r.name], ['الفترة', r.period], ['النوع', r.type], ['آخر تحديث', r.updated] ] },
+  { id: 'settings',      title: 'الإعدادات',     icon: 'gear',     kind: 'settings' },
+  { id: 'status',        title: 'صفحة الحالة',   icon: 'pulse',    kind: 'status' }
+];
+
+/* ══════════════════════════════════════════════════════════════════════
+   أدوات العرض
+   ══════════════════════════════════════════════════════════════════════ */
+const app = document.getElementById('app');
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const AR = (n) => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+let DEMO = 'data';            // data | loading | empty | error
+let SESSION = false;          // دخول تجريبي فقط
+let pending = null;
+
+const chip = (t, cls) => `<span class="chip ${cls}"><i></i>${esc(t)}</span>`;
+const skeleton = () => `<div class="panel"><div class="panel-body"><div class="skel"><span></span><span></span><span></span><span></span><span></span></div></div></div>`;
+const emptyBox = (h, p) => `<div class="panel"><div class="state"><div class="ico"></div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></div>`;
+const errorBox = (h, p) => `<div class="panel"><div class="state error"><div class="ico"></div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></div>`;
+
+/* ── الشل ─────────────────────────────────────────────────────────────── */
+function shell(activeId, body) {
+  const links = MODULES.map(m => `<li><a href="#/${m.id}" class="${m.id === activeId ? 'on' : ''}">${svg(m.icon)}<span>${esc(m.title)}</span></a></li>`).join('');
+  const cur = MODULES.find(m => m.id === activeId);
+  return `
+  <div class="shell">
+    <aside class="nav" id="nav">
+      <div class="brand"><span class="mark">ت</span><div><b>لوحة إدارة الكلية</b><span>كلية التربية</span></div></div>
+      <div class="sep">الموديولات</div>
+      <ul>${links}</ul>
+      <div class="sep">الجلسة</div>
+      <ul><li><a href="#/login" id="logout">${svg('logout')}<span>تسجيل الخروج</span></a></li></ul>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+    <div class="main">
+      <div class="bar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="menu-btn" id="menuBtn" aria-label="القائمة">${svg('grid')}<span>القائمة</span></button>
+          <div><h1>${esc(cur ? cur.title : 'لوحة التحكم')}</h1><div class="crumb">لوحة الإدارة ‹ ${esc(cur ? cur.title : '')}</div></div>
+        </div>
+        <div class="who">عرض تجريبي · بيانات وهمية</div>
+      </div>
+      <div class="content" id="view">${body}</div>
+    </div>
+  </div>
+  <div class="demo">حالة العرض
+    <select id="demoSel">
+      <option value="data"${DEMO === 'data' ? ' selected' : ''}>البيانات</option>
+      <option value="loading"${DEMO === 'loading' ? ' selected' : ''}>تحميل</option>
+      <option value="empty"${DEMO === 'empty' ? ' selected' : ''}>فارغ</option>
+      <option value="error"${DEMO === 'error' ? ' selected' : ''}>خطأ</option>
+    </select>
+  </div>`;
+}
+
+function afterRender() {
+  const nav = document.getElementById('nav'), scrim = document.getElementById('scrim');
+  const mb = document.getElementById('menuBtn');
+  if (mb) mb.onclick = () => { nav.classList.add('open'); scrim.classList.add('on'); };
+  if (scrim) scrim.onclick = () => { nav.classList.remove('open'); scrim.classList.remove('on'); };
+  const sel = document.getElementById('demoSel');
+  if (sel) sel.onchange = () => { DEMO = sel.value; render(); };
+}
+
+/* ── الشاشات ─────────────────────────────────────────────────────────── */
+function loginView() {
+  return `<div class="login-wrap"><form class="login" id="loginForm">
+    <div class="mark">ت</div>
+    <h1>تسجيل الدخول</h1>
+    <p class="sub">لوحة إدارة الكلية · عرض تجريبي</p>
+    <label for="u">اسم المستخدم</label><input id="u" autocomplete="username" placeholder="اكتب اسم المستخدم">
+    <label for="p">كلمة المرور</label><input id="p" type="password" autocomplete="current-password" placeholder="اكتب كلمة المرور">
+    <button class="btn primary" type="submit">دخول</button>
+    <p class="note" style="margin-top:14px">هذه شاشة عرض فقط: لا يوجد تحقق حقيقي من الهوية، وأي إدخال يفتح اللوحة.</p>
+  </form></div>`;
+}
+
+function dashboardView() {
+  if (DEMO === 'loading') return skeleton();
+  if (DEMO === 'error') return errorBox('تعذّر تحميل لوحة التحكم', 'لم تستجب الخدمة في الوقت المتوقع. لا توجد بيانات للعرض الآن.');
+  if (DEMO === 'empty') return emptyBox('لا توجد بيانات لعرضها', 'لم تُسجَّل أي بيانات بعد في هذا الفصل.');
+  const stats = [
+    { n: AR(DATA.students.length), l: 'طالب في هذه الصفحة', d: '' },
+    { n: AR(DATA.faculty.length), l: 'عضو هيئة تدريس', d: '' },
+    { n: AR(DATA.sections.length), l: 'شعبة دراسية', d: '' },
+    { n: AR(DATA.courses.length), l: 'مقررًا هذا الفصل', d: '' }
+  ];
+  return `<div class="cards">${stats.map(s => `<div class="stat"><div class="n">${s.n}</div><div class="l">${esc(s.l)}</div>${s.d ? `<div class="d">${esc(s.d)}</div>` : ''}</div>`).join('')}</div>
+  <div class="panel" style="margin-top:16px">
+    <div class="panel-head"><div><h2>أحدث الإعلانات</h2><p class="sub">${AR(DATA.announcements.length)} إعلانًا في السجل</p></div>${chip('عرض تجريبي', 'idle')}</div>
+    <div class="tbl-wrap"><table><tbody>
+      ${DATA.announcements.slice(0, 4).map(a => `<tr onclick="location.hash='#/announcements/${a.id}'"><td>${esc(a.title)}</td><td class="num" style="width:1%">${esc(a.date)}</td><td style="width:1%"><span class="pill ${a.status[1]}">${esc(a.status[0])}</span></td></tr>`).join('')}
+    </tbody></table></div>
+  </div>`;
+}
+
+function tableCell(row, col, i) {
+  const v = row[col[0]];
+  if (Array.isArray(v)) return `<td><span class="pill ${v[1]}">${esc(v[0])}</span></td>`;
+  return `<td class="${i === 0 ? 'num' : ''}">${esc(v)}</td>`;
+}
+
+function tableView(m) {
+  if (DEMO === 'loading') return skeleton();
+  if (DEMO === 'error') return errorBox('تعذّر تحميل البيانات', 'لم تستجب الخدمة في الوقت المتوقع. لا توجد بيانات للعرض الآن.');
+  if (DEMO === 'empty') return emptyBox('لا توجد بيانات', 'لم تُسجَّل أي عناصر في هذا القسم بعد.');
+  const rows = DATA[m.key] || [];
+  return `<div class="panel">
+    <div class="panel-head"><div><h2>${esc(m.title)}</h2><p class="sub">${AR(rows.length)} عنصرًا معروضًا</p></div>${chip('بيانات وهمية', 'idle')}</div>
+    <div class="tbl-wrap"><table><thead><tr>${m.cols.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(r => `<tr onclick="location.hash='#/${m.id}/${encodeURIComponent(r.id || r.code)}'">${m.cols.map((c, i) => tableCell(r, c, i)).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="note" style="padding:12px 16px">الصفحة الأولى فقط. لا يوجد ترقيم صفحات ولا تصفية — كلاهما يحتاج عقد الخدمة.</p>
+  </div>`;
+}
+
+function detailView(m, id) {
+  if (DEMO === 'loading') return skeleton();
+  if (DEMO === 'error') return errorBox('تعذّر تحميل التفاصيل', 'لم تستجب الخدمة في الوقت المتوقع. لا توجد بيانات للعرض الآن.');
+  const rows = DATA[m.key] || [];
+  const rec = rows.find(r => String(r.id || r.code) === String(id));
+  if (!rec || DEMO === 'empty') {
+    return `<div class="panel"><div class="state"><div class="ico"></div><h3>هذا الطلب غير متاح</h3>
+      <p>لا يوجد سجل مطابق لهذا المعرّف، أو أنه لم يُعد متاحًا للعرض.</p></div></div>
+      <p style="margin-top:12px"><a href="#/${m.id}">العودة إلى ${esc(m.title)}</a></p>`;
+  }
+  const fields = m.detail(rec).map(([k, v], i, all) => {
+    const span2 = k === 'نبذة' ? ' span2' : '';
+    const muted = v === 'غير محدد' ? ' muted' : '';
+    return `<div class="field${span2}"><p class="k">${esc(k)}</p><p class="v${muted}">${esc(v)}</p></div>`;
+  }).join('');
+  const docs = m.docsOf ? m.docsOf(rec) : null;
+  const suggested = m.suggestedOf ? m.suggestedOf(rec) : null;
+  return `
+  <div class="panel">
+    <div class="panel-head"><div><h2>${esc(m.titleOf(rec))}</h2><p class="sub">${esc(rec.id || rec.code)}</p></div>
+      ${suggested ? chip(suggested[1][1], 'warn') : ''}</div>
+    <div class="panel-body"><div class="grid2">${fields}</div></div>
+    ${m.kind === 'table' && m.id !== 'faculty' ? `<div class="actions"><button class="btn primary" disabled>حفظ</button><button class="btn ghost" disabled>تعديل</button></div>
+      <p class="note" style="padding:0 16px 16px">الأزرار معطّلة: لا توجد مسارات كتابة في هذا العرض.</p>` : ''}
+  </div>
+  ${suggested ? `<div class="panel"><div class="panel-body"><h2 style="font-size:15px;margin:0 0 10px">بيانات مقترحة — غير مؤكدة</h2>
+      <div class="grid2">${suggested.map(([k, v]) => `<div class="field"><p class="k">${esc(k)}</p><p class="v">${esc(v)}</p></div>`).join('')}</div>
+      <p class="note" style="margin-top:10px">هذان الحقلان مقترحان من العرض التجريبي، وليسا حقولًا مؤكدة في العقد.</p></div></div>` : ''}
+  ${docs ? `<div class="panel"><div class="panel-body"><h2 style="font-size:15px;margin:0 0 10px">المرفقات</h2>
+      ${docs.length ? `<ul class="docs">${docs.map(d => `<li><span class="name"><span class="doc-ico"></span><span>${esc(d.name)}</span></span><span class="meta">${esc(d.type)} · ${esc(d.size)}</span></li>`).join('')}</ul>`
+        : `<p class="note">لا توجد مرفقات مسجّلة لهذا الطلب.</p>`}</div></div>` : ''}
+  <div class="panel"><div class="panel-body"><h2 style="font-size:15px;margin:0 0 10px">سجل الطلب</h2>
+    <ol class="timeline" style="list-style:none;margin:0;padding:0">
+      <li style="position:relative;padding-inline-start:20px"><div style="font-weight:600">قُدّم الطلب</div><div class="note">${esc(rec.submittedAt || '—')}</div></li>
+      <li style="position:relative;padding-inline-start:20px"><div style="font-weight:600">الحالة الحالية: ${esc(suggested ? suggested[1][1] : '—')}</div><div class="note">لم يصدر قرار بعد</div></li>
+    </ol></div></div>`;
+}
+
+function settingsView() {
+  if (DEMO === 'loading') return skeleton();
+  if (DEMO === 'error') return errorBox('تعذّر تحميل الإعدادات', 'لم تستجب الخدمة في الوقت المتوقع.');
+  if (DEMO === 'empty') return emptyBox('لا توجد إعدادات', 'لم تُضبط أي إعدادات بعد.');
+  return `<div class="panel"><div class="panel-head"><div><h2>إعدادات الكلية</h2><p class="sub">للقراءة فقط في هذا العرض</p></div></div>
+    <div class="panel-body"><div class="grid2">${DATA.settings.map(s => `<div class="field"><p class="k">${esc(s.k)}</p><p class="v">${esc(s.v)}</p></div>`).join('')}</div></div>
+    <p class="note" style="padding:0 16px 16px">لا يمكن الحفظ من هذه الشاشة: التعديل يحتاج عقد الخدمة وصلاحيات.</p></div>`;
+}
+
+function statusView() {
+  if (DEMO === 'loading') return skeleton();
+  if (DEMO === 'error') return errorBox('تعذّر تحميل صفحة الحالة', 'لم تستجب خدمة القياس في الوقت المتوقع.');
+  if (DEMO === 'empty') return emptyBox('لا توجد قياسات', 'لم تُسجَّل أي قياسات لهذا اليوم.');
+  const state = (s) => s.ok === null ? ['غير معروف', 'idle'] : (s.ok ? ['سليم', 'ok'] : ['تجاوز الحد', 'bad']);
+  return `<div class="panel">
+    <div class="panel-head"><div><h2>حالة الخدمات</h2><p class="sub">الحالة محسوبة من القياس والحد، وليست مكتوبة يدويًا</p></div>${chip('آخر قياس ١٢:٤٠', 'idle')}</div>
+    <div class="tbl-wrap"><table><thead><tr><th>الخدمة</th><th>القياس</th><th>الوحدة</th><th>وقت القياس</th><th>الحد</th><th>الحالة</th></tr></thead>
+    <tbody>${DATA.status.map(s => { const st = state(s); return `<tr><td>${esc(s.name)}</td><td class="num">${esc(s.value)}</td><td>${esc(s.unit)}</td><td class="num">${esc(s.at)}</td><td>${esc(s.limit)}</td><td><span class="pill ${st[1]}">${esc(st[0])}</span></td></tr>`; }).join('')}</tbody></table></div>
+    <p class="note" style="padding:12px 16px">«غير معروف» تعني أنه لا يوجد قياس أصلًا، ولا يجوز اعتبارها سليمة.</p>
+  </div>`;
+}
+
+/* ── الموجّه ─────────────────────────────────────────────────────────── */
+function route() {
+  const raw = location.hash.replace(/^#\/?/, '');
+  const parts = raw.split('/').filter(Boolean);
+  if (!parts.length || parts[0] === 'login') {
+    if (!SESSION) { app.innerHTML = loginView(); bindLogin(); return; }
+    location.hash = '#/dashboard'; return;
+  }
+  SESSION = true;
+  const m = MODULES.find(x => x.id === parts[0]);
+  if (!m) { app.innerHTML = shell('dashboard', emptyBox('الصفحة غير موجودة', 'المسار المطلوب غير معروف في هذا العرض.')); afterRender(); return; }
+  let body;
+  if (m.kind === 'dashboard') body = dashboardView();
+  else if (m.kind === 'settings') body = settingsView();
+  else if (m.kind === 'status') body = statusView();
+  else if (parts[1]) body = detailView(m, decodeURIComponent(parts[1]));
+  else body = tableView(m);
+  app.innerHTML = shell(m.id, body);
+  afterRender();
+}
+
+function bindLogin() {
+  const f = document.getElementById('loginForm');
+  if (!f) return;
+  f.onsubmit = (e) => { e.preventDefault(); SESSION = true; location.hash = '#/dashboard'; };
+}
+
+function render() { route(); }
+
+window.addEventListener('hashchange', route);
+window.addEventListener('load', () => {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+});
+route();
+</script>
+</body>
+</html>
