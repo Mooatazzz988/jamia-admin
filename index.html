@@ -169,10 +169,8 @@ input:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 var(-
 }
 
 /* ── نور: زر عائم، صوت عند اللمس فقط ─────────────────────────────── */
-.content{padding-bottom:96px}
-.owl-fab{position:fixed;inset-inline-end:16px;bottom:16px;width:64px;height:64px;border-radius:50%;
-  border:1px solid var(--border-strong);background:var(--surface);box-shadow:var(--elev-mid);z-index:22;
-  display:grid;place-items:center;padding:6px;cursor:pointer}
+.owl-fab{width:48px;height:48px;min-width:48px;border-radius:50%;flex:0 0 auto;
+  border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;padding:4px;cursor:pointer}
 .owl-fab .owl{width:100%;height:100%;margin:0}
 .owl-fab:focus-visible{outline:2px solid var(--action-primary);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.nav,.scrim{transition:none}.skel span{animation:none}}
@@ -418,6 +416,7 @@ function shell(activeId, body) {
     <div class="main">
       <div class="bar">
         <div style="display:flex;align-items:center;gap:10px">
+          <button class="owl-fab" id="owlFab" type="button" aria-label="نور: اضغط لتسمع صوتها">${OWL_SVG}</button>
           <button class="menu-btn" id="menuBtn" aria-label="القائمة">${svg('grid')}<span>القائمة</span></button>
           <div><h1>${esc(cur ? cur.title : 'لوحة التحكم')}</h1><div class="crumb">لوحة الإدارة ‹ ${esc(cur ? cur.title : '')}</div></div>
         </div>
@@ -426,7 +425,6 @@ function shell(activeId, body) {
       <div class="content" id="view">${body}</div>
     </div>
   </div>
-  <button class="owl-fab" id="owlFab" type="button" aria-label="نور: اضغط لتسمع صوتها">${OWL_SVG}</button>
   ${new URLSearchParams(location.search).has('debug') ? `<div class="demo">حالة العرض
     <select id="demoSel" aria-label="حالة العرض التجريبي">
       <option value="data"${DEMO === 'data' ? ' selected' : ''}>البيانات</option>
