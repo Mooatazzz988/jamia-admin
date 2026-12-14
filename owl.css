@@ -16,13 +16,14 @@
 }
 
 /* حالات البومة — تظهر المجموعة المناسبة وتخفي العين العادية */
-.owl .happy-eyes,.owl .dizzy-eyes,.owl .eyelids,.owl .zzz,.owl .head-stars{display:none}
-.owl.happy .eye,.owl.dizzy .eye{display:none}
-.owl.happy .happy-eyes{display:inline}
-.owl.dizzy .dizzy-eyes{display:inline}
-.owl.sleepy .eyelids{display:inline}
-.owl.sleepy .zzz{display:inline}
-.owl.happy .head-stars{display:inline}
-.owl.talking .beak-o{animation:owl-beak .22s steps(2,end) infinite alternate}
-@keyframes owl-beak{from{transform:translateY(0)}to{transform:translateY(3px)}}
-@media (prefers-reduced-motion: reduce){.owl.talking .beak-o{animation:none}}
+.owl .happy-eyes,.owl .dizzy-eyes,.owl .eyelids,.owl .zzz,.owl .head-stars{display:none;opacity:0}
+.owl.happy .eye,.owl.dizzy .eye{display:none;opacity:0}
+.owl.happy .happy-eyes{display:inline;opacity:1}
+.owl.dizzy .dizzy-eyes{display:inline;opacity:1}
+.owl.sleepy .eyelids{display:inline;opacity:1}
+.owl.sleepy .zzz{display:inline;opacity:1}
+.owl.happy .head-stars{display:inline;opacity:1;animation:owl-stars 1.2s ease-in-out infinite alternate}
+.owl.talking .beak-o{opacity:1;animation:owl-beak .22s steps(2,end) infinite alternate}
+@keyframes owl-beak{from{opacity:1}to{opacity:0}}
+@keyframes owl-stars{from{opacity:.55}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.owl.talking .beak-o,.owl.happy .head-stars{animation:none;opacity:1}}
