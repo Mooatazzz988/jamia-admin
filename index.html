@@ -560,6 +560,8 @@ function afterRender() {
     afterRender();
     const n = document.getElementById('q'); if (n) { n.focus(); const L = n.value.length; try { n.setSelectionRange(L, L); } catch (e) {} }
   };
+  const wd = document.getElementById('whyDisabled');
+  if (wd) wd.onclick = () => { owlGestured = true; owlTouch(); owlMood('curious', 2400); owlSay('denied'); owlBubble('الخطوة دي محتاجة صلاحية أكتر. مش متاحة في العرض التجريبي.', 6000); };
   const gs = document.getElementById('guideSay');
   if (gs) gs.onclick = () => { owlGestured = true; owlTouch(); owlMood('talking'); owlSay('steps'); owlBubble('أنا معاك خطوة بخطوة.', 5000); };
   const hideBtn = document.getElementById('owlHide'), showBtn = document.getElementById('owlShow');
@@ -669,7 +671,8 @@ function detailView(m, id) {
       ${suggested ? `<div style="margin-top:8px">${chip(suggested[1][1], 'warn')}</div>` : ''}</div></div>
     <div class="panel-body"><div class="grid2">${fields}</div></div>
     ${m.kind === 'table' && m.id !== 'faculty' ? `<div class="actions"><button class="btn primary" disabled>حفظ</button><button class="btn ghost" disabled>تعديل</button><button class="btn text" disabled>رفض</button></div>
-      <p class="note" style="padding:0 16px 16px">الأزرار معطّلة: لا توجد مسارات كتابة في هذا العرض.</p>` : ''}
+      <p class="note" style="padding:0 16px 16px">الأزرار معطّلة: لا توجد مسارات كتابة في هذا العرض.
+        <button class="btn text" id="whyDisabled" type="button" style="padding:0;height:auto;text-decoration:underline">ليه معطّلة؟</button></p>` : ''}
   </div>
   ${suggested ? `<div class="panel"><div class="panel-body"><h2 style="font-size:15px;margin:0 0 10px">بيانات مقترحة — غير مؤكدة</h2>
       <div class="grid2">${suggested.map(([k, v]) => `<div class="field"><p class="k">${esc(k)}</p><p class="v">${esc(v)}</p></div>`).join('')}</div>
