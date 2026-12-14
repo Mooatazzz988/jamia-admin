@@ -452,11 +452,12 @@ function owlLifeStart() {
   owlLifeTimer = setInterval(() => {
     if (document.hidden) return;
     const idle = Date.now() - owlLast, r = Math.random();
+    if (idle > 8000 && !owlGestured && !owlPending && owlIdleN === 0) { owlIdleN = 1; owlBubble('أنا نور. لمسني لو عايز تسمع صوتي، أو اسألني عن أي قسم.', 6000); return; }
     if (idle > 40000 && r < 0.55) { owlMood('sleepy'); owlBubble('أنا هنا لو احتجت حاجة.', 4000); return; }
     if (r < 0.4) { const dx = Math.random() < 0.5 ? -3 : 3; owlLook(dx, Math.random() < 0.5 ? 0 : 1); setTimeout(() => owlLook(0, 0), 1000); }
     else if (r < 0.62) { document.querySelectorAll('.owl').forEach(o => { o.classList.add('hop'); setTimeout(() => o.classList.remove('hop'), 950); }); }
     else if (r < 0.78) { owlMood('happy', 900); }
-    else if (owlIdleN++ % 2 === 0) {
+    else if (owlIdleN++ % 3 === 0) {
       const lines = ['أنا هنا لو احتجت حاجة.', 'تحب أوديك على قسم تاني؟', 'كل حاجة محمّلة.', 'لمسني لو عايز تسمعني.'];
       owlBubble(lines[Math.floor(Math.random() * lines.length)], 3800);
     }
