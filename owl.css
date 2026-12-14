@@ -1,16 +1,28 @@
 /* نور — بومة تطبيق الكلية. مصدر: سورس صفحة نور. */
 .owl{width:min(222px,54vw);height:auto;overflow:visible;--lookX:0px;--lookY:0px;display:block;margin-inline:auto}
-.owl .float{animation:owl-floaty 3.6s ease-in-out infinite}
-.owl .breath{transform-box:fill-box;transform-origin:50% 90%;animation:owl-breath 3.2s ease-in-out infinite}
+.owl .float{animation:owl-floaty 4.2s cubic-bezier(.45,0,.55,1) infinite}
+.owl .breath{transform-box:fill-box;transform-origin:50% 90%;animation:owl-breath 3.8s cubic-bezier(.4,0,.6,1) infinite}
 .owl .eye{transform-box:fill-box;transform-origin:center;animation:owl-blink 4.8s infinite}
 .owl .pupil{transform:translate(var(--lookX),var(--lookY));transition:transform .14s ease-out}
-.owl .wing-wave{transform-box:fill-box;transform-origin:12% 18%;animation:owl-wave 5.2s ease-in-out infinite}
-.owl .tassel{transform-box:fill-box;transform-origin:top center;animation:owl-sway 3.6s ease-in-out infinite}
-@keyframes owl-floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.owl .wing-wave{transform-box:fill-box;transform-origin:12% 18%;animation:owl-wave 6s cubic-bezier(.34,.02,.36,1) infinite}
+.owl .tassel{transform-box:fill-box;transform-origin:top center;animation:owl-sway 4.4s cubic-bezier(.42,0,.58,1) infinite}
+@keyframes owl-floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes owl-breath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.03)}}
 @keyframes owl-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
-@keyframes owl-wave{0%,78%,100%{transform:rotate(0)}84%{transform:rotate(-26deg)}90%{transform:rotate(-8deg)}96%{transform:rotate(-24deg)}}
-@keyframes owl-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@keyframes owl-wave{0%,76%,100%{transform:rotate(0)}82%{transform:rotate(-22deg)}88%{transform:rotate(-6deg)}94%{transform:rotate(-18deg)}}
+@keyframes owl-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
 @media (prefers-reduced-motion: reduce){
   .owl .float,.owl .breath,.owl .eye,.owl .wing-wave,.owl .tassel{animation:none}
 }
+
+/* حالات البومة — تظهر المجموعة المناسبة وتخفي العين العادية */
+.owl .happy-eyes,.owl .dizzy-eyes,.owl .eyelids,.owl .zzz,.owl .head-stars{display:none}
+.owl.happy .eye,.owl.dizzy .eye{display:none}
+.owl.happy .happy-eyes{display:inline}
+.owl.dizzy .dizzy-eyes{display:inline}
+.owl.sleepy .eyelids{display:inline}
+.owl.sleepy .zzz{display:inline}
+.owl.happy .head-stars{display:inline}
+.owl.talking .beak-o{animation:owl-beak .22s steps(2,end) infinite alternate}
+@keyframes owl-beak{from{transform:translateY(0)}to{transform:translateY(3px)}}
+@media (prefers-reduced-motion: reduce){.owl.talking .beak-o{animation:none}}

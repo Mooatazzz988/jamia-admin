@@ -2,7 +2,10 @@
             <defs>
               <linearGradient id="bodyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e6484"/><stop offset="1" stop-color="#1b4258"/></linearGradient>
               <linearGradient id="bellyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf6e3"/><stop offset="1" stop-color="#f0dfba"/></linearGradient>
-              <linearGradient id="goldG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcbc7d"/><stop offset="1" stop-color="#997946"/></linearGradient>
+              <clipPath id="bodyClip"><path d="M130 34 Q202 34 204 128 Q206 216 130 228 Q54 216 56 128 Q58 34 130 34 Z"/></clipPath>
+  <linearGradient id="capShadowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e2a3a" stop-opacity=".38"/><stop offset="1" stop-color="#0e2a3a" stop-opacity="0"/></linearGradient>
+  <linearGradient id="bookShadowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c6f3a" stop-opacity=".35"/><stop offset="1" stop-color="#8c6f3a" stop-opacity="0"/></linearGradient>
+  <linearGradient id="goldG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcbc7d"/><stop offset="1" stop-color="#997946"/></linearGradient>
             </defs>
             <ellipse cx="130" cy="242" rx="62" ry="10" fill="#173a50" opacity=".14"/>
             <g class="zzz" opacity="0" font-family="Cairo,sans-serif" font-weight="900" fill="#7fb3c8">
@@ -20,7 +23,18 @@
                 <path d="M30 78 Q44 84 56 98" stroke="#2e6484" stroke-width="5" fill="none" stroke-linecap="round"/>
               </g>
               <path d="M130 34 Q202 34 204 128 Q206 216 130 228 Q54 216 56 128 Q58 34 130 34 Z" fill="url(#bodyG)"/>
+              <g id="body-detail" clip-path="url(#bodyClip)">
+                <path d="M64 150 q10 26 6 52" stroke="#2e6484" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"/>
+                <path d="M196 150 q-10 26 -6 52" stroke="#2e6484" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"/>
+                <path d="M74 132 q8 14 6 30" stroke="#173a50" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".35"/>
+                <path d="M186 132 q-8 14 -6 30" stroke="#173a50" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".35"/>
+              </g>
               <ellipse cx="130" cy="176" rx="47" ry="50" fill="url(#bellyG)"/>
+              <g id="chest-feathers" stroke="#e3cfa6" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".85">
+                <path d="M112 160 q9 8 18 0"/><path d="M130 160 q9 8 18 0"/>
+                <path d="M104 176 q9 8 18 0"/><path d="M120 176 q9 8 18 0"/><path d="M136 176 q9 8 18 0"/>
+                <path d="M112 192 q9 8 18 0"/><path d="M130 192 q9 8 18 0"/>
+              </g>
               <path d="M130 196 c-14-12-22-19-22-28 a11 11 0 0 1 22-4 a11 11 0 0 1 22 4 c0 9-8 16-22 28Z" fill="#c9a45c" opacity=".85"/>
               <path d="M130 118 Q84 118 78 84 Q74 52 104 46 Q122 43 130 58 Q138 43 156 46 Q186 52 182 84 Q176 118 130 118Z" fill="#fdf6e3"/>
               <g class="eye"><circle cx="104" cy="84" r="17" fill="#fff"/>
@@ -38,6 +52,10 @@
               </g>
               <g class="glasses" fill="none" stroke="url(#goldG)" stroke-width="4.5">
                 <circle cx="104" cy="84" r="24"/><circle cx="156" cy="84" r="24"/><path d="M128 80 Q130 76 132 80"/>
+                <g id="glasses-gloss" stroke="#ffffff" stroke-linecap="round" fill="none">
+                  <path d="M90 74 a18 18 0 0 1 11 -8" stroke-width="2.6" opacity=".55"/>
+                  <path d="M142 74 a18 18 0 0 1 11 -8" stroke-width="2.6" opacity=".45"/>
+                </g>
               </g>
               <g class="beak-main">
                 <path d="M120 102 L140 102 L130 112 Z" fill="#d9b26a"/>
@@ -47,6 +65,7 @@
               <ellipse cx="82" cy="106" rx="10" ry="6" fill="#e8a87c" opacity=".55"/>
               <ellipse cx="178" cy="106" rx="10" ry="6" fill="#e8a87c" opacity=".55"/>
               <g transform="rotate(-9 130 34)">
+                <path id="cap-shadow" clip-path="url(#bodyClip)" d="M78 46 Q130 68 182 46 L182 56 Q130 78 78 56 Z" fill="url(#capShadowG)" opacity=".45"/>
                 <path d="M130 8 L196 32 L130 56 L64 32 Z" fill="#173a50"/>
                 <path d="M104 44 Q130 56 156 44 L156 62 Q130 74 104 62 Z" fill="#245371"/>
                 <g class="tassel"><path d="M196 32 L196 62" stroke="#c9a45c" stroke-width="4" stroke-linecap="round"/>
@@ -56,11 +75,12 @@
               <path d="M92 140 L92 152 M112 146 L112 158 M148 146 L148 158 M168 140 L168 152" stroke="#245371" stroke-width="5" stroke-linecap="round"/>
               <path d="M168 142 q20 16 14 42 l-22-6 q8-20 8-36Z" fill="#b08d4f"/>
               <path d="M162 176 l16 4 M164 184 l14 4" stroke="#245371" stroke-width="4" stroke-linecap="round"/>
+              <path id="book-shadow" d="M90 200 Q130 214 170 200 L170 208 Q130 222 90 208 Z" fill="url(#bookShadowG)" opacity=".45"/>
               <g class="book">
                 <path d="M86 206 Q108 194 130 204 Q152 194 174 206 L174 232 Q152 221 130 231 Q108 221 86 232 Z" fill="#997946"/>
                 <path d="M92 206 Q110 197 128 205 L128 226 Q110 218 92 226 Z" fill="#fffdf6"/>
                 <path d="M168 206 Q150 197 132 205 L132 226 Q150 218 168 226 Z" fill="#fffdf6"/>
-                <path d="M98 208 q12-4 24 1 M98 216 q12-4 24 1 M138 209 q12-5 24-1 M138 217 q12-5 24-1" stroke="#b9cdd8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <path d="M98 208 q12-4 24 1 M98 216 q12-4 24 1 M98 224 q12-4 24 1 M138 209 q12-5 24-1 M138 217 q12-5 24-1 M138 225 q12-5 24-1" stroke="#b9cdd8" stroke-width="3.2" fill="none" stroke-linecap="round"/>
               </g>
               <path d="M104 232 q-4 8 6 8 M116 234 q0 8 8 6" stroke="#c9a45c" stroke-width="5" fill="none" stroke-linecap="round"/>
               <path d="M156 232 q4 8-6 8 M144 234 q0 8-8 6" stroke="#c9a45c" stroke-width="5" fill="none" stroke-linecap="round"/>

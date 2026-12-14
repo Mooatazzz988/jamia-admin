@@ -1,6 +1,6 @@
 /* تخزين مؤقت لهيكل التطبيق: يعمل دون اتصال بعد أول فتح. */
-const CACHE = 'jamia-admin-v4';
-const FILES = ['./', './index.html', './tokens.css', './owl.css', './manifest.json', './icon-192.png', './icon-512.png', './owl-nour.svg'];
+const CACHE = 'jamia-admin-v5';
+const FILES = ['./', './index.html', './tokens.css', './owl.css', './manifest.json', './icon-192.png', './icon-512.png', './owl.svg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
