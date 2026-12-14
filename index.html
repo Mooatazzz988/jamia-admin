@@ -30,8 +30,9 @@ button{font:inherit}
 .scrim{position:fixed;inset:0;background:var(--overlay-scrim);z-index:35;opacity:0;pointer-events:none;transition:opacity var(--dur-fast) var(--ease-standard)}
 .scrim.on{opacity:1;pointer-events:auto}
 .brand{display:flex;align-items:center;gap:var(--space-stack-md);padding:0 0 var(--space-stack-lg)}
-.brand .mark{width:40px;height:40px;border-radius:var(--radius-md);background:var(--brand-navy);color:var(--brand-gold);
+.brand .mark{width:40px;height:40px;border-radius:50%;background:var(--brand-navy);object-fit:contain;padding:3px;
   display:grid;place-items:center;font-weight:800;flex:none}
+.owl-badge{width:18px;height:18px;vertical-align:-4px;margin-inline-start:6px;opacity:.9}
 .brand b{display:block;font-size:var(--type-body-strong-size);line-height:1.3}
 .brand span{font-size:var(--type-caption-size);color:var(--text-secondary)}
 .nav ul{list-style:none;margin:0;padding:0}
@@ -488,7 +489,7 @@ function shell(activeId, body) {
   return `
   <div class="shell">
     <aside class="nav" id="nav">
-      <div class="brand"><span class="mark">ت</span><div><b>لوحة إدارة الكلية</b><span>كلية التربية</span></div></div>
+      <div class="brand"><img class="mark" src="owl.svg" alt="" width="40" height="40"><div><b>لوحة إدارة الكلية</b><span>كلية التربية</span></div></div>
       <div class="sep">الموديولات</div>
       <ul>${links}</ul>
       <div class="sep">الجلسة</div>
@@ -589,7 +590,7 @@ function dashboardView() {
   <div class="panel" style="margin-top:16px">
     <div class="panel-head"><div><h2>أحدث الإعلانات</h2><p class="sub">${AR(DATA.announcements.length)} إعلانًا في السجل</p></div>${chip('عرض تجريبي', 'idle')}</div>
     <div class="tbl-wrap"><table><tbody>
-      ${DATA.announcements.slice(0, 4).map(a => `<tr onclick="location.hash='#/announcements/${a.id}'"><td data-label="العنوان">${esc(a.title)}</td><td data-label="التاريخ" class="num">${esc(a.date)}</td><td data-label="الحالة"><span class="pill ${a.status[1]}">${esc(a.status[0])}</span></td></tr>`).join('')}
+      ${DATA.announcements.slice(0, 4).map(a => `<tr onclick="location.hash='#/announcements/${a.id}'"><td data-label="العنوان">${esc(a.title)}</td><td data-label="التاريخ" class="num">${esc(a.date)}</td><td data-label="الحالة"><span class="pill ${a.status[1]}">${esc(a.status[0])}</span>${a.status[0] === 'مسودة' ? owlBadge('نور: إعلان مسودة، مش منشور') : ''}</td></tr>`).join('')}
     </tbody></table></div>
   </div>`;
 }
@@ -602,6 +603,7 @@ function tableCell(row, col, i) {
 }
 
 let Q = {};
+const owlBadge = (title) => `<img class="owl-badge" src="owl.svg" alt="" width="18" height="18" title="${esc(title)}">`;
 function tableView(m) {
   const all = DATA[m.key] || [];
   const q = (Q[m.id] || '').trim();
@@ -697,7 +699,7 @@ function statusView() {
       <td data-label="القياس">${s.value === null ? 'لا يوجد قياس' : esc(s.metric) + ': ' + arNum(s.value) + ' ' + esc(s.unit)}</td>
       <td data-label="آخر قياس" class="num">${s.at ? 'آخر قياس: ' + esc(s.at) : 'لا يوجد قياس مسجَّل'}</td>
       <td data-label="الحد">الحد: أقل من ${arNum(s.limit)} ${esc(s.unit)}</td>
-      <td data-label="الحالة"><span class="pill ${s.state[1]}">${esc(s.state[0])}</span></td></tr>`).join('')}</tbody></table></div>
+      <td data-label="الحالة"><span class="pill ${s.state[1]}">${esc(s.state[0])}</span>${s.state[1] === 'bad' ? owlBadge('نور: الخدمة تجاوزت الحد') : ''}</td></tr>`).join('')}</tbody></table></div>
     <p class="note" style="padding:12px 16px">«غير معروف» تعني أنه لا يوجد قياس أصلًا، ولا يجوز اعتبارها سليمة.</p>
   </div>`;
 }
