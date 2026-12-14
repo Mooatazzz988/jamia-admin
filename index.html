@@ -598,7 +598,10 @@ function dashboardView() {
 function tableCell(row, col, i) {
   const v = row[col[0]];
   const label = ` data-label="${esc(col[1])}"`;
-  if (Array.isArray(v)) return `<td${label}><span class="pill ${v[1]}">${esc(v[0])}</span></td>`;
+  if (Array.isArray(v)) {
+    const b = (v[0] === 'مكتمل' || v[0] === 'تجاوز الحد') ? owlBadge('نور: ' + v[0]) : '';
+    return `<td${label}><span class="pill ${v[1]}">${esc(v[0])}</span>${b}</td>`;
+  }
   return `<td${label} class="${i === 0 ? 'num' : ''}">${esc(v)}</td>`;
 }
 
