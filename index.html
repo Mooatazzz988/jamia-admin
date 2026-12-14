@@ -175,11 +175,10 @@ input:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 var(-
 .owl-fab .owl{width:100%;height:100%;margin:0}
 .owl-fab:focus-visible{outline:2px solid var(--action-primary);outline-offset:2px}
 .owl-wrap{position:relative;flex:0 0 auto}
-.owl-bubble{position:absolute;top:calc(100% + 10px);inset-inline-start:0;width:min(300px,80vw);
+.owl-bubble{display:none;margin:0 var(--space-screen-edge) var(--space-stack-md);
   background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 12px;
-  box-shadow:var(--elev-mid);font-size:13px;line-height:1.6;color:var(--text-primary);z-index:31;
-  opacity:0;transform:translateY(-4px);transition:opacity .18s var(--ease-exit),transform .18s var(--ease-exit);pointer-events:none}
-.owl-bubble.on{opacity:1;transform:none;pointer-events:auto}
+  box-shadow:var(--elev-low);font-size:13px;line-height:1.6;color:var(--text-primary)}
+.owl-bubble.on{display:block}
 .owl-bubble .ask{display:flex;gap:8px;margin-top:8px}
 .owl-bubble input{flex:1 1 auto;min-width:0;height:44px;border:1px solid var(--border-strong);border-radius:var(--radius-md);
   padding:0 10px;font:inherit;font-size:13px;background:var(--surface);color:var(--text-primary)}
@@ -481,13 +480,13 @@ function shell(activeId, body) {
     <div class="main">
       <div class="bar">
         <div style="display:flex;align-items:center;gap:10px">
-          <div class="owl-wrap"><button class="owl-fab" id="owlFab" type="button" aria-label="نور: اضغط لتكلميني">${OWL_SVG}</button>
-          <div class="owl-bubble" id="owlBubble" role="status" aria-live="polite"></div></div>
+          <button class="owl-fab" id="owlFab" type="button" aria-label="نور: اضغط لتكلميني">${OWL_SVG}</button>
           <button class="menu-btn" id="menuBtn" aria-label="القائمة">${svg('grid')}<span>القائمة</span></button>
           <div><h1>${esc(cur ? cur.title : 'لوحة التحكم')}</h1><div class="crumb">لوحة الإدارة ‹ ${esc(cur ? cur.title : '')}</div></div>
         </div>
         <div class="who">عرض تجريبي · بيانات وهمية</div>
       </div>
+      <div class="owl-bubble" id="owlBubble" role="status" aria-live="polite"></div>
       <div class="content" id="view">${body}</div>
     </div>
   </div>
