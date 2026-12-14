@@ -1,0 +1,16 @@
+/* نور — بومة تطبيق الكلية. مصدر: سورس صفحة نور. */
+.owl{width:min(222px,54vw);height:auto;overflow:visible;--lookX:0px;--lookY:0px;display:block;margin-inline:auto}
+.owl .float{animation:owl-floaty 3.6s ease-in-out infinite}
+.owl .breath{transform-box:fill-box;transform-origin:50% 90%;animation:owl-breath 3.2s ease-in-out infinite}
+.owl .eye{transform-box:fill-box;transform-origin:center;animation:owl-blink 4.8s infinite}
+.owl .pupil{transform:translate(var(--lookX),var(--lookY));transition:transform .14s ease-out}
+.owl .wing-wave{transform-box:fill-box;transform-origin:12% 18%;animation:owl-wave 5.2s ease-in-out infinite}
+.owl .tassel{transform-box:fill-box;transform-origin:top center;animation:owl-sway 3.6s ease-in-out infinite}
+@keyframes owl-floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes owl-breath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.03)}}
+@keyframes owl-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes owl-wave{0%,78%,100%{transform:rotate(0)}84%{transform:rotate(-26deg)}90%{transform:rotate(-8deg)}96%{transform:rotate(-24deg)}}
+@keyframes owl-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion: reduce){
+  .owl .float,.owl .breath,.owl .eye,.owl .wing-wave,.owl .tassel{animation:none}
+}
