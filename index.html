@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="owl.css">
+<link rel="stylesheet" href="owl-states.css">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--canvas);color:var(--text-primary);font-family:var(--font-family);
@@ -103,7 +104,7 @@ tr:last-child td{border-bottom:0}
 .v.muted{font-weight:500;color:var(--text-tertiary)}
 
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-stack-md)}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:var(--space-card-padding);box-shadow:var(--elev-low)}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:var(--space-card-padding);box-shadow:var(--elev-low);display:flex;flex-direction:column;justify-content:center;min-height:112px}
 .stat .n{font-size:var(--type-numeric-size);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
 .stat .l{font-size:var(--type-caption-size);color:var(--text-secondary)}
 
@@ -170,8 +171,18 @@ input:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 var(-
 }
 
 /* ── نور: زر عائم، صوت عند اللمس فقط ─────────────────────────────── */
-.owl-fab{width:48px;height:48px;min-width:48px;border-radius:50%;flex:0 0 auto;
-  border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;padding:4px;cursor:pointer}
+.owl-fab{width:48px;height:48px;min-width:48px;border-radius:50%;flex:0 0 auto;position:relative;
+  border:1px solid var(--border-strong);background:var(--surface);display:grid;place-items:center;padding:0;
+  overflow:hidden;cursor:pointer;box-shadow:var(--elev-low)}
+.owl-fab .owl{width:100%;height:100%;transform:scale(1.6);transform-origin:50% 42%}
+.owl-fab::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 rgba(31,95,168,.45);
+  animation:owl-ring 3.2s ease-out infinite}
+@keyframes owl-ring{0%{box-shadow:0 0 0 0 rgba(31,95,168,.40)}70%{box-shadow:0 0 0 10px rgba(31,95,168,0)}100%{box-shadow:0 0 0 0 rgba(31,95,168,0)}}
+.bar{flex-wrap:nowrap}
+.bar h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar>div:first-child{min-width:0;flex:1 1 auto}
+@media (max-width:379px){.menu-btn span{display:none}}
+@media (prefers-reduced-motion: reduce){.owl-fab::after{animation:none}}
 .owl-fab .owl{width:100%;height:100%;margin:0}
 .owl-fab:focus-visible{outline:2px solid var(--action-primary);outline-offset:2px}
 .owl-wrap{position:relative;flex:0 0 auto}
@@ -185,7 +196,7 @@ input:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 var(-
 .owl-bubble .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .owl-bubble .chip{height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);
   font:inherit;font-size:12px;color:var(--text-secondary);cursor:pointer}
-.login .login-owl{width:112px;margin:0 auto var(--space-stack-md)}
+.login .login-owl{width:132px;margin:0 auto var(--space-stack-md);cursor:pointer}
 @keyframes owl-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-8px)}70%{transform:translateY(-2px)}}
 .owl.hop .float{animation:owl-hop .9s ease-in-out 1}
 @media (prefers-reduced-motion: reduce){.owl.hop .float{animation:none}}
@@ -324,6 +335,7 @@ const svg = (name) => `<svg class="ico" viewBox="0 0 24 24" width="18" height="1
 /* ══════════════════════════════════════════════════════════════════════
    الموديولات
    ══════════════════════════════════════════════════════════════════════ */
+let CURRENT = null;
 const MODULES = [
   { id: 'dashboard',     title: 'لوحة التحكم',  icon: 'home',     kind: 'dashboard' },
   { id: 'students',      title: 'الطلاب',        icon: 'users',    kind: 'table', key: 'students',
@@ -407,7 +419,7 @@ function owlSay(key) {
 let OWL_MOOD = null;
 function owlApply() {
   document.querySelectorAll('.owl').forEach(o => {
-    o.classList.remove('happy', 'dizzy', 'sleepy');
+    o.classList.remove('happy', 'error', 'empty', 'sleepy', 'thinking', 'hello', 'curious');
     if (OWL_MOOD) o.classList.add(OWL_MOOD);
   });
 }
@@ -423,7 +435,7 @@ let owlLast = Date.now(), owlLifeTimer = null, owlGestured = false, owlPending =
 function owlTouch() { owlLast = Date.now(); if (OWL_MOOD === 'sleepy') owlMood(null); }
 function owlBubble(html, ms) {
   const b = document.getElementById('owlBubble'); if (!b) return;
-  b.innerHTML = html; b.classList.add('on');
+  b.innerHTML = '<b>نور:</b> ' + html; b.classList.add('on');
   clearTimeout(owlBubble._t);
   owlBubble._t = setTimeout(() => b.classList.remove('on'), ms || 4500);
 }
@@ -453,6 +465,7 @@ function owlLifeStart() {
     const idle = Date.now() - owlLast, r = Math.random();
     if (idle > 8000 && !owlGestured && !owlPending && owlIdleN === 0) { owlIdleN = 1; owlBubble('أنا نور. لمسني لو عايز تسمع صوتي، أو اسألني عن أي قسم.', 6000); return; }
     if (idle > 40000 && r < 0.55) { owlMood('sleepy'); owlBubble('أنا هنا لو احتجت حاجة.', 4000); return; }
+    if (idle > 10000 && idle < 60000 && r < 0.35) { owlMood('curious', 2400); return; }
     if (r < 0.4) { const dx = Math.random() < 0.5 ? -3 : 3; owlLook(dx, Math.random() < 0.5 ? 0 : 1); setTimeout(() => owlLook(0, 0), 1000); }
     else if (r < 0.62) { document.querySelectorAll('.owl').forEach(o => { o.classList.add('hop'); setTimeout(() => o.classList.remove('hop'), 950); }); }
     else if (r < 0.78) { owlMood('happy', 900); }
@@ -513,6 +526,7 @@ function afterRender() {
     bub.onkeydown = (e) => { if (e.key === 'Enter' && e.target.id === 'askIn') { e.preventDefault(); owlAnswer(e.target.value); } };
   }
   const fab = document.getElementById('owlFab');
+  if (fab && sessionStorage.getItem('owl_hidden') === '1') fab.style.display = 'none';
   if (fab) fab.onclick = () => {
     owlGestured = true; owlTouch(); owlMood('happy', 1600);
     if (DEMO === 'error') { owlSay('error'); return owlBubble('حصلت مشكلة في التحميل. مش غلطتك.', 5000); }
@@ -521,6 +535,18 @@ function afterRender() {
     sessionStorage.setItem('owl_hello', '1');
     owlSay(k); owlAsk();
   };
+  const qEl = document.getElementById('q');
+  if (qEl) qEl.oninput = () => {
+    const cur = CURRENT; if (!cur) return;
+    Q[cur] = qEl.value;
+    const v = document.getElementById('view');
+    if (v) v.innerHTML = tableView(MODULES.find(x => x.id === cur));
+    afterRender();
+    const n = document.getElementById('q'); if (n) { n.focus(); const L = n.value.length; try { n.setSelectionRange(L, L); } catch (e) {} }
+  };
+  const hideBtn = document.getElementById('owlHide'), showBtn = document.getElementById('owlShow');
+  if (hideBtn) hideBtn.onclick = () => { owlMood('bye', 700); sessionStorage.setItem('owl_hidden', '1'); document.querySelectorAll('.owl-fab').forEach(f => f.style.display = 'none'); };
+  if (showBtn) showBtn.onclick = () => { sessionStorage.removeItem('owl_hidden'); document.querySelectorAll('.owl-fab').forEach(f => f.style.display = ''); owlMood('hello', 2000); };
   const nav = document.getElementById('nav'), scrim = document.getElementById('scrim');
   const mb = document.getElementById('menuBtn');
   if (mb) mb.onclick = () => { nav.classList.add('open'); scrim.classList.add('on'); };
@@ -570,16 +596,31 @@ function tableCell(row, col, i) {
   return `<td${label} class="${i === 0 ? 'num' : ''}">${esc(v)}</td>`;
 }
 
+let Q = {};
 function tableView(m) {
-  if (DEMO === 'loading') { owlMood(null); return skeleton(); }
-  if (DEMO === 'error') { owlMood('dizzy'); owlBubble('التحميل ما نجحش. جرّب تاني بعد شوية.', 5000); return errorBox('تعذّر تحميل البيانات', 'لم تستجب الخدمة في الوقت المتوقع. لا توجد بيانات للعرض الآن.'); }
-  if (DEMO === 'empty') { owlMood('sleepy'); owlBubble('مفيش بيانات في القسم ده لسه.', 4000); return emptyBox('لا توجد بيانات', 'لم تُسجَّل أي عناصر في هذا القسم بعد.'); }
-  const rows = DATA[m.key] || [];
-  return `<div class="panel">
-    <div class="panel-head"><div><h2>${esc(m.title)}</h2><p class="sub">${AR(rows.length)} عنصرًا معروضًا</p></div>${chip('بيانات وهمية', 'idle')}</div>
+  const all = DATA[m.key] || [];
+  const q = (Q[m.id] || '').trim();
+  const rows = q ? all.filter(r => Object.values(r).some(v => String(v).includes(q))) : all;
+  const head = `<div class="panel-head"><div><h2>${esc(m.title)}</h2><p class="sub">${AR(rows.length)} عنصرًا معروضًا${q ? ' · نتيجة البحث' : ''}</p></div>${chip('بيانات وهمية', 'idle')}</div>
+    <div style="padding:0 16px 12px"><input id="q" type="search" value="${esc(q)}" placeholder="ابحث في ${esc(m.title)}" aria-label="بحث في ${esc(m.title)}"
+      style="width:100%;height:48px;border:1px solid var(--border-strong);border-radius:var(--radius-md);padding:0 12px;font:inherit;font-size:14px;background:var(--surface);color:var(--text-primary)"></div>`;
+  if (!navigator.onLine) {
+    owlMood('error'); owlBubble('الشبكة واقفة. المحتوى المحفوظ بس هو اللي ظاهر.', 5000);
+    return `<div class="panel">${head}<div class="panel-body"><div class="state error"><div class="ico"></div><h3>تعذّر التحميل</h3><p>لا يوجد اتصال بالشبكة الآن. أعد المحاولة عند عودة الاتصال.</p></div></div></div>`;
+  }
+  if (DEMO === 'loading') { owlMood('thinking'); return skeleton(); }
+  if (DEMO === 'error') { owlMood('error'); owlBubble('التحميل ما نجحش. جرّب تاني بعد شوية.', 5000); return errorBox('تعذّر تحميل البيانات', 'لم تستجب الخدمة في الوقت المتوقع. لا توجد بيانات للعرض الآن.'); }
+  if (DEMO === 'empty') { owlMood('empty'); owlBubble('مفيش بيانات في القسم ده لسه.', 4000); return emptyBox('لا توجد بيانات', 'لم تُسجَّل أي عناصر في هذا القسم بعد.'); }
+  if (!rows.length) {
+    owlMood('empty');
+    return `<div class="panel">${head}<div class="panel-body"><div class="state"><div class="ico"></div><h3>لا توجد نتائج</h3>
+      <p>${q ? 'لا يوجد عنصر يطابق «' + esc(q) + '». جرّب كلمة أخرى.' : 'لم تُسجَّل أي عناصر في هذا القسم بعد.'}</p></div></div></div>`;
+  }
+  owlMood(null);
+  return `<div class="panel">${head}
     <div class="tbl-wrap"><table><thead><tr>${m.cols.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map(r => `<tr onclick="location.hash='#/${m.id}/${encodeURIComponent(r.id || r.code)}'">${m.cols.map((c, i) => tableCell(r, c, i)).join('')}</tr>`).join('')}</tbody></table></div>
-    <p class="note" style="padding:12px 16px">الصفحة الأولى فقط. لا يوجد ترقيم صفحات ولا تصفية — كلاهما يحتاج عقد الخدمة.</p>
+    <tbody>${rows.map(r => `<tr onclick="location.hash='#/${m.id}/${encodeURIComponent(r.id || r.code)}'">${m.cols.map((c, i) => tableCell(r, c, i)).join('')}<td class="chev" aria-hidden="true">›</td></tr>`).join('')}</tbody></table></div>
+    <p class="note" style="padding:12px 16px">الصفحة الأولى فقط. لا يوجد ترقيم صفحات — يحتاج عقد الخدمة.</p>
   </div>`;
 }
 
@@ -628,7 +669,10 @@ function settingsView() {
   if (DEMO === 'empty') return emptyBox('لا توجد إعدادات', 'لم تُضبط أي إعدادات بعد.');
   return `<div class="panel"><div class="panel-head"><div><h2>إعدادات الكلية</h2><p class="sub">للقراءة فقط في هذا العرض</p></div></div>
     <div class="panel-body"><div class="grid2">${DATA.settings.map(s => `<div class="field"><p class="k">${esc(s.k)}</p><p class="v">${esc(s.v)}</p></div>`).join('')}</div></div>
-    <p class="note" style="padding:0 16px 16px">لا يمكن الحفظ من هذه الشاشة: التعديل يحتاج عقد الخدمة وصلاحيات.</p></div>`;
+    <div class="panel-body" style="border-top:1px solid var(--border)"><div class="field"><p class="k">نور</p>
+      <p class="v">البومة ظاهرة في الشريط العلوي. اضغط عليها لتتكلم، أو اضغط مطوّلًا لتخفيها.</p>
+      <div class="actions" style="margin-top:10px"><button class="btn ghost" id="owlHide" type="button">اخفِ نور</button><button class="btn text" id="owlShow" type="button">أرجِع نور</button></div></div></div>
+    <p class="note" style="padding:0 16px 16px">لا يمكن الحفظ من هذه الشاشة: التعديل يحتاج عقد الخدمة وصلاحيات. للاطلاع على حالة الخدمات افتح <a href="#/status">صفحة الحالة</a>.</p></div>`;
 }
 
 function statusView() {
@@ -646,7 +690,7 @@ function statusView() {
     <div class="tbl-wrap"><table><thead><tr><th>الخدمة</th><th>القياس</th><th>آخر قياس</th><th>الحد</th><th>الحالة</th></tr></thead>
     <tbody>${judged.map(s => `<tr><td data-label="الخدمة">${esc(s.name)}</td>
       <td data-label="القياس">${s.value === null ? 'لا يوجد قياس' : esc(s.metric) + ': ' + arNum(s.value) + ' ' + esc(s.unit)}</td>
-      <td data-label="آخر قياس" class="num">${s.at ? 'آخر قياس: ' + esc(s.at) : '—'}</td>
+      <td data-label="آخر قياس" class="num">${s.at ? 'آخر قياس: ' + esc(s.at) : 'لا يوجد قياس مسجَّل'}</td>
       <td data-label="الحد">الحد: أقل من ${arNum(s.limit)} ${esc(s.unit)}</td>
       <td data-label="الحالة"><span class="pill ${s.state[1]}">${esc(s.state[0])}</span></td></tr>`).join('')}</tbody></table></div>
     <p class="note" style="padding:12px 16px">«غير معروف» تعني أنه لا يوجد قياس أصلًا، ولا يجوز اعتبارها سليمة.</p>
@@ -664,19 +708,24 @@ function route() {
   SESSION = true;
   const m = MODULES.find(x => x.id === parts[0]);
   if (!m) { app.innerHTML = shell('dashboard', emptyBox('الصفحة غير موجودة', 'المسار المطلوب غير معروف في هذا العرض.')); afterRender(); return; }
+  owlMood('thinking'); setTimeout(() => { if (OWL_MOOD === 'thinking') owlMood(null); }, 500);
   let body;
   if (m.kind === 'dashboard') body = dashboardView();
   else if (m.kind === 'settings') body = settingsView();
   else if (m.kind === 'status') body = statusView();
   else if (parts[1]) body = detailView(m, decodeURIComponent(parts[1]));
   else body = tableView(m);
+  CURRENT = m.id;
   app.innerHTML = shell(m.id, body);
   afterRender();
+  if (!sessionStorage.getItem('owl_hello')) { sessionStorage.setItem('owl_hello', '1'); owlMood('hello', 2000); }
 }
 
 function bindLogin() {
   const f = document.getElementById('loginForm');
   if (!f) return;
+  const lo = document.querySelector('.login-owl');
+  if (lo) lo.onclick = () => { owlGestured = true; owlTouch(); owlMood('hello', 2000); owlSay('welcome'); };
   f.onsubmit = (e) => { e.preventDefault(); SESSION = true; location.hash = '#/dashboard'; owlMood('happy', 2000); owlSay('signedin'); };
 }
 
@@ -786,7 +835,7 @@ function splash() {
 window.addEventListener('hashchange', route);
 window.addEventListener('pointerdown', () => { owlGestured = true; owlTouch(); }, true);
 window.addEventListener('keydown', () => { owlGestured = true; owlTouch(); }, true);
-window.addEventListener('offline', () => { owlMood('dizzy'); owlBubble('الشبكة واقفة. اللي محفوظ شغال.', 6000); owlSay('offline'); });
+window.addEventListener('offline', () => { owlMood('error'); owlBubble('الشبكة واقفة. اللي محفوظ شغال.', 6000); owlSay('offline'); });
 window.addEventListener('online', () => { owlMood('happy', 2000); owlBubble('رجعت الشبكة.', 3000); });
 owlLifeStart();
 window.addEventListener('load', () => {
