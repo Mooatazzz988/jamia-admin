@@ -381,6 +381,7 @@ const MODULES = [
     cols: [ ['name','التقرير'], ['period','الفترة'], ['type','النوع'], ['updated','آخر تحديث'] ],
     titleOf: r => r.name, detail: r => [ ['التقرير', r.name], ['الفترة', r.period], ['النوع', r.type], ['آخر تحديث', r.updated] ] },
   { id: 'settings',      title: 'الإعدادات',     icon: 'gear',     kind: 'settings' },
+  { id: 'guide',         title: 'الإرشادات',     icon: 'book',     kind: 'guide' },
   { id: 'status',        title: 'صفحة الحالة',   icon: 'pulse',    kind: 'status' }
 ];
 
@@ -407,8 +408,16 @@ const OWL_VOICE = {
   error: 'assets/audio/nour-05.wav', offline: 'assets/audio/nour-06.wav',
   signedin: 'assets/audio/nour-07.wav', beforeSave: 'assets/audio/nour-08.wav',
   confirm: 'assets/audio/nour-09.wav', lastStep: 'assets/audio/nour-10.wav',
-  thanks: 'assets/audio/nour-11.wav', presence: 'assets/audio/nour-12.wav'
+  thanks: 'assets/audio/nour-11.wav', presence: 'assets/audio/nour-12.wav',
+  s_students: 'assets/audio/nour-13.wav', s_faculty: 'assets/audio/nour-14.wav',
+  s_status: 'assets/audio/nour-15.wav', s_announcements: 'assets/audio/nour-16.wav',
+  s_courses: 'assets/audio/nour-17.wav', s_settings: 'assets/audio/nour-18.wav',
+  s_guide: 'assets/audio/nour-19.wav', help: 'assets/audio/nour-20.wav',
+  demo: 'assets/audio/nour-21.wav', saved: 'assets/audio/nour-22.wav',
+  denied: 'assets/audio/nour-23.wav', steps: 'assets/audio/nour-24.wav'
 };
+const SCREEN_VOICE = { students: 's_students', faculty: 's_faculty', status: 's_status', announcements: 's_announcements',
+  courses: 's_courses', settings: 's_settings', guide: 's_guide' };
 let owlAudio = null;
 function owlSay(key) {
   const src = OWL_VOICE[key]; if (!src) return;
@@ -551,6 +560,8 @@ function afterRender() {
     afterRender();
     const n = document.getElementById('q'); if (n) { n.focus(); const L = n.value.length; try { n.setSelectionRange(L, L); } catch (e) {} }
   };
+  const gs = document.getElementById('guideSay');
+  if (gs) gs.onclick = () => { owlGestured = true; owlTouch(); owlMood('talking'); owlSay('steps'); owlBubble('أنا معاك خطوة بخطوة.', 5000); };
   const hideBtn = document.getElementById('owlHide'), showBtn = document.getElementById('owlShow');
   if (hideBtn) hideBtn.onclick = () => { owlMood('bye', 700); sessionStorage.setItem('owl_hidden', '1'); document.querySelectorAll('.owl-fab').forEach(f => f.style.display = 'none'); };
   if (showBtn) showBtn.onclick = () => { sessionStorage.removeItem('owl_hidden'); document.querySelectorAll('.owl-fab').forEach(f => f.style.display = ''); owlMood('hello', 2000); };
@@ -685,6 +696,30 @@ function settingsView() {
     <p class="note" style="padding:0 16px 16px">لا يمكن الحفظ من هذه الشاشة: التعديل يحتاج عقد الخدمة وصلاحيات. للاطلاع على حالة الخدمات افتح <a href="#/status">صفحة الحالة</a>.</p></div>`;
 }
 
+
+function guideView() {
+  const steps = [
+    ['١', 'ابدأ من لوحة التحكم', 'الأرقام في اللوحة محسوبة من نفس بيانات الشاشات، مش مكتوبة يدويًا.'],
+    ['٢', 'ابحث باسم الطالب أو رقمه', 'كل جدول فيه خانة بحث. لو مفيش نتيجة، الصفحة تقولك «لا توجد نتائج» بدل جدول فاضي.'],
+    ['٣', 'افتح أي صف للتفاصيل', 'اضغط على الكارت في الموبايل أو الصف على الشاشة الكبيرة. أزرار التعديل معطّلة لأن مفيش مسارات كتابة.'],
+    ['٤', 'تابع حالة الخدمات', 'صفحة الحالة تقارن القياس بالحد. «غير معروف» معناها إن مفيش قياس، مش إنها سليمة.'],
+    ['٥', 'اخفِ نور أو أرجّعها', 'من الإعدادات. اضغط على نور في أي شاشة تسمع جملتها.']
+  ];
+  return `<div class="panel"><div class="panel-body" style="text-align:center">
+      <div style="width:180px;margin:0 auto 8px">${OWL_SVG}</div>
+      <h2 style="margin:0 0 6px">الإرشادات</h2>
+      <p class="sub" style="margin:0 0 12px">نور بتمشي معاك خطوة بخطوة.</p>
+      <button class="btn primary" id="guideSay" type="button">اسمع نور</button>
+    </div>
+    <div class="panel-body" style="border-top:1px solid var(--border)">
+      <ol style="list-style:none;margin:0;padding:0;display:grid;gap:12px">
+        ${steps.map(([n, t, d]) => `<li style="display:flex;gap:12px;align-items:flex-start">
+          <span style="flex:0 0 28px;height:28px;border-radius:50%;background:var(--brand-navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px">${n}</span>
+          <div><b style="display:block;margin-bottom:2px">${esc(t)}</b><span class="note">${esc(d)}</span></div></li>`).join('')}
+      </ol></div>
+    <p class="note" style="padding:0 16px 16px">البيانات المعروضة تجريبية وليست حقيقية.</p></div>`;
+}
+
 function statusView() {
   if (DEMO === 'loading') return skeleton();
   if (DEMO === 'error') return errorBox('تعذّر تحميل صفحة الحالة', 'لم تستجب خدمة القياس في الوقت المتوقع.');
@@ -723,12 +758,15 @@ function route() {
   if (m.kind === 'dashboard') body = dashboardView();
   else if (m.kind === 'settings') body = settingsView();
   else if (m.kind === 'status') body = statusView();
+  else if (m.kind === 'guide') body = guideView();
   else if (parts[1]) body = detailView(m, decodeURIComponent(parts[1]));
   else body = tableView(m);
   CURRENT = m.id;
   app.innerHTML = shell(m.id, body);
   afterRender();
   if (!sessionStorage.getItem('owl_hello')) { sessionStorage.setItem('owl_hello', '1'); owlMood('hello', 2000); }
+  const vk = SCREEN_VOICE[m.id], seen = 'owl_seen_' + m.id;
+  if (vk && !sessionStorage.getItem(seen)) { sessionStorage.setItem(seen, '1'); setTimeout(() => owlSay(vk), 700); }
 }
 
 function bindLogin() {
