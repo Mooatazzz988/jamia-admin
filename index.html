@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>لوحة إدارة الكلية</title>
+<meta name="description" content="لوحة إدارة كلية التربية: الطلاب، هيئة التدريس، الشُعب، المقررات، الجداول، الحضور، الدرجات والامتحانات — عرض تجريبي ببيانات وهمية.">
 <meta name="theme-color" content="#1f5fa8">
 <link rel="manifest" href="manifest.json">
 
@@ -15,7 +16,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--canvas);color:var(--text-primary);font-family:var(--font-family);
   font-size:var(--type-body-size);line-height:var(--type-body-height);-webkit-font-smoothing:antialiased;
-  overflow-wrap:anywhere;word-break:normal;hyphens:none}
+  overflow-wrap:break-word;word-break:normal;hyphens:none}
 a{color:var(--text-link);text-decoration:none}
 button{font:inherit}
 
@@ -143,7 +144,7 @@ tr:last-child td{border-bottom:0}
 
 /* ── الدخول ───────────────────────────────────────────────────────── */
 .login-wrap{min-height:100vh;display:grid;place-items:center;padding:var(--space-screen-edge);background:var(--canvas)}
-.login{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:var(--space-s8);box-shadow:var(--elev-mid)}
+.login{width:100%;max-width:min(420px,calc(100% - 32px));margin-inline:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:var(--space-s8);box-shadow:var(--elev-mid)}
 .login .mark-img{width:48px;height:48px;border-radius:var(--radius-md);display:block;margin-bottom:var(--space-stack-md)}
 .login .college{font-size:var(--type-section-title-size);font-weight:700;margin:0}
 .login h1{font-size:var(--type-screen-title-size);margin:var(--space-stack-xs) 0 var(--space-stack-xs)}
@@ -173,6 +174,23 @@ input:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 var(-
   border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;padding:4px;cursor:pointer}
 .owl-fab .owl{width:100%;height:100%;margin:0}
 .owl-fab:focus-visible{outline:2px solid var(--action-primary);outline-offset:2px}
+.owl-wrap{position:relative;flex:0 0 auto}
+.owl-bubble{position:absolute;top:calc(100% + 10px);inset-inline-start:0;width:min(300px,80vw);
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 12px;
+  box-shadow:var(--elev-mid);font-size:13px;line-height:1.6;color:var(--text-primary);z-index:31;
+  opacity:0;transform:translateY(-4px);transition:opacity .18s var(--ease-exit),transform .18s var(--ease-exit);pointer-events:none}
+.owl-bubble.on{opacity:1;transform:none;pointer-events:auto}
+.owl-bubble .ask{display:flex;gap:8px;margin-top:8px}
+.owl-bubble input{flex:1 1 auto;min-width:0;height:44px;border:1px solid var(--border-strong);border-radius:var(--radius-md);
+  padding:0 10px;font:inherit;font-size:13px;background:var(--surface);color:var(--text-primary)}
+.owl-bubble .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.owl-bubble .chip{height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);
+  font:inherit;font-size:12px;color:var(--text-secondary);cursor:pointer}
+.login .login-owl{width:112px;margin:0 auto var(--space-stack-md)}
+@keyframes owl-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-8px)}70%{transform:translateY(-2px)}}
+.owl.hop .float{animation:owl-hop .9s ease-in-out 1}
+@media (prefers-reduced-motion: reduce){.owl.hop .float{animation:none}}
+
 @media (prefers-reduced-motion:reduce){.nav,.scrim{transition:none}.skel span{animation:none}}
 </style>
 </head>
@@ -376,6 +394,7 @@ const OWL_VOICE = {
 let owlAudio = null;
 function owlSay(key) {
   const src = OWL_VOICE[key]; if (!src) return;
+  if (!owlGestured) return;
   try {
     if (owlAudio) { owlAudio.pause(); owlAudio.currentTime = 0; }
     owlAudio = new Audio(src); window.__owlAudio = owlAudio;
@@ -399,6 +418,51 @@ function owlMood(mood, ms) {
   if (mood && ms) setTimeout(() => { if (OWL_MOOD === mood) { OWL_MOOD = null; owlApply(); } }, ms);
 }
 
+
+/* ── نور حيّة ──────────────────────────────────────────────────────── */
+let owlLast = Date.now(), owlLifeTimer = null, owlGestured = false, owlPending = null, owlIdleN = 0;
+function owlTouch() { owlLast = Date.now(); if (OWL_MOOD === 'sleepy') owlMood(null); }
+function owlBubble(html, ms) {
+  const b = document.getElementById('owlBubble'); if (!b) return;
+  b.innerHTML = html; b.classList.add('on');
+  clearTimeout(owlBubble._t);
+  owlBubble._t = setTimeout(() => b.classList.remove('on'), ms || 4500);
+}
+function owlLook(dx, dy) {
+  document.querySelectorAll('.owl').forEach(o => {
+    o.style.setProperty('--lookX', dx + 'px'); o.style.setProperty('--lookY', dy + 'px');
+  });
+}
+function owlAnswer(text) {
+  const q = (text || '').trim(); if (!q) return;
+  const m = MODULES.find(x => q.includes(x.title) || x.title.includes(q));
+  if (m) { owlPending = `تحت أمرك: ${esc(m.title)}.`; owlMood('happy', 1500); owlSay('confirm'); location.hash = '#/' + m.id; return; }
+  owlSay('thanks');
+  owlBubble(`مش عندي إجابة عن «${esc(q)}». أعرف: ${MODULES.slice(0, 5).map(x => esc(x.title)).join('، ')}.`, 6000);
+}
+function owlAsk() {
+  owlBubble(`اسأليني عن أي قسم في اللوحة، أو قولي عايزة إيه.
+    <div class="ask"><input id="askIn" placeholder="مثال: الدرجات" aria-label="سؤالك لنور">
+    <button class="btn primary" id="askGo" type="button">اسألي</button></div>
+    <div class="chips">${['الطلاب', 'الدرجات', 'الجداول', 'الامتحانات', 'التقارير'].map(t => `<button class="chip" type="button" data-go="${t}">${t}</button>`).join('')}</div>`, 15000);
+  const i = document.getElementById('askIn'); if (i) i.focus();
+}
+function owlLifeStart() {
+  if (owlLifeTimer) return;
+  owlLifeTimer = setInterval(() => {
+    if (document.hidden) return;
+    const idle = Date.now() - owlLast, r = Math.random();
+    if (idle > 40000 && r < 0.55) { owlMood('sleepy'); owlBubble('أنا هنا لو احتجت حاجة.', 4000); return; }
+    if (r < 0.4) { const dx = Math.random() < 0.5 ? -3 : 3; owlLook(dx, Math.random() < 0.5 ? 0 : 1); setTimeout(() => owlLook(0, 0), 1000); }
+    else if (r < 0.62) { document.querySelectorAll('.owl').forEach(o => { o.classList.add('hop'); setTimeout(() => o.classList.remove('hop'), 950); }); }
+    else if (r < 0.78) { owlMood('happy', 900); }
+    else if (owlIdleN++ % 2 === 0) {
+      const lines = ['أنا هنا لو احتجت حاجة.', 'تحب أوديك على قسم تاني؟', 'كل حاجة محمّلة.', 'لمسني لو عايز تسمعني.'];
+      owlBubble(lines[Math.floor(Math.random() * lines.length)], 3800);
+    }
+  }, 4500);
+}
+
 /* ── الشل ─────────────────────────────────────────────────────────────── */
 function shell(activeId, body) {
   const links = MODULES.map(m => `<li><a href="#/${m.id}" class="${m.id === activeId ? 'on' : ''}">${svg(m.icon)}<span>${esc(m.title)}</span></a></li>`).join('');
@@ -416,7 +480,8 @@ function shell(activeId, body) {
     <div class="main">
       <div class="bar">
         <div style="display:flex;align-items:center;gap:10px">
-          <button class="owl-fab" id="owlFab" type="button" aria-label="نور: اضغط لتسمع صوتها">${OWL_SVG}</button>
+          <div class="owl-wrap"><button class="owl-fab" id="owlFab" type="button" aria-label="نور: اضغط لتكلميني">${OWL_SVG}</button>
+          <div class="owl-bubble" id="owlBubble" role="status" aria-live="polite"></div></div>
           <button class="menu-btn" id="menuBtn" aria-label="القائمة">${svg('grid')}<span>القائمة</span></button>
           <div><h1>${esc(cur ? cur.title : 'لوحة التحكم')}</h1><div class="crumb">لوحة الإدارة ‹ ${esc(cur ? cur.title : '')}</div></div>
         </div>
@@ -437,15 +502,24 @@ function shell(activeId, body) {
 
 function afterRender() {
   owlApply();
+  if (owlPending) { owlBubble(owlPending, 4000); owlPending = null; }
+  const bub = document.getElementById('owlBubble');
+  if (bub) {
+    bub.onclick = (e) => {
+      const go = e.target.closest('[data-go]');
+      if (go) return owlAnswer(go.dataset.go);
+      if (e.target.id === 'askGo') { const i = document.getElementById('askIn'); owlAnswer(i && i.value); }
+    };
+    bub.onkeydown = (e) => { if (e.key === 'Enter' && e.target.id === 'askIn') { e.preventDefault(); owlAnswer(e.target.value); } };
+  }
   const fab = document.getElementById('owlFab');
   if (fab) fab.onclick = () => {
-    owlMood('happy', 1600);
-    if (DEMO === 'error') return owlSay('error');
-    if (DEMO === 'empty') return owlSay('empty');
-    if (DEMO === 'loading') return owlSay('loading');
+    owlGestured = true; owlTouch(); owlMood('happy', 1600);
+    if (DEMO === 'error') { owlSay('error'); return owlBubble('حصلت مشكلة في التحميل. مش غلطتك.', 5000); }
+    if (DEMO === 'empty') { owlSay('empty'); return owlBubble('مفيش بيانات في القسم ده لسه.', 5000); }
     const k = sessionStorage.getItem('owl_hello') ? 'presence' : 'welcome';
     sessionStorage.setItem('owl_hello', '1');
-    owlSay(k);
+    owlSay(k); owlAsk();
   };
   const nav = document.getElementById('nav'), scrim = document.getElementById('scrim');
   const mb = document.getElementById('menuBtn');
@@ -458,6 +532,7 @@ function afterRender() {
 /* ── الشاشات ─────────────────────────────────────────────────────────── */
 function loginView() {
   return `<div class="login-wrap"><form class="login" id="loginForm">
+    <div class="login-owl">${OWL_SVG}</div>
     <img class="mark-img" src="icon-192.png" alt="شعار الكلية" width="48" height="48">
     <p class="college">كلية التربية</p>
     <h1>لوحة الإدارة</h1>
@@ -497,8 +572,8 @@ function tableCell(row, col, i) {
 
 function tableView(m) {
   if (DEMO === 'loading') { owlMood(null); return skeleton(); }
-  if (DEMO === 'error') { owlMood('dizzy'); return errorBox('تعذّر تحميل البيانات', 'لم تستجب الخدمة في الوقت المتوقع. لا توجد بيانات للعرض الآن.'); }
-  if (DEMO === 'empty') { owlMood('sleepy'); return emptyBox('لا توجد بيانات', 'لم تُسجَّل أي عناصر في هذا القسم بعد.'); }
+  if (DEMO === 'error') { owlMood('dizzy'); owlBubble('التحميل ما نجحش. جرّب تاني بعد شوية.', 5000); return errorBox('تعذّر تحميل البيانات', 'لم تستجب الخدمة في الوقت المتوقع. لا توجد بيانات للعرض الآن.'); }
+  if (DEMO === 'empty') { owlMood('sleepy'); owlBubble('مفيش بيانات في القسم ده لسه.', 4000); return emptyBox('لا توجد بيانات', 'لم تُسجَّل أي عناصر في هذا القسم بعد.'); }
   const rows = DATA[m.key] || [];
   return `<div class="panel">
     <div class="panel-head"><div><h2>${esc(m.title)}</h2><p class="sub">${AR(rows.length)} عنصرًا معروضًا</p></div>${chip('بيانات وهمية', 'idle')}</div>
@@ -608,7 +683,7 @@ function bindLogin() {
 function render() { route(); }
 
 /* شاشة الافتتاح: البومة الأصلية مرسومة داخل الصفحة حتى تعمل حركتها */
-const OWL_SVG = `<svg class="owl" id="owl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" role="img" aria-label="نور، بومة صغيرة لابسة وشاح الجامعة ونظارة دهبية وشايلة كتاب">
+const OWL_SVG = `<svg class="owl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" role="img" aria-label="نور، بومة صغيرة لابسة وشاح الجامعة ونظارة دهبية وشايلة كتاب">
             <defs>
               <linearGradient id="bodyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e6484"/><stop offset="1" stop-color="#1b4258"/></linearGradient>
               <linearGradient id="bellyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf6e3"/><stop offset="1" stop-color="#f0dfba"/></linearGradient>
@@ -709,6 +784,11 @@ function splash() {
 }
 
 window.addEventListener('hashchange', route);
+window.addEventListener('pointerdown', () => { owlGestured = true; owlTouch(); }, true);
+window.addEventListener('keydown', () => { owlGestured = true; owlTouch(); }, true);
+window.addEventListener('offline', () => { owlMood('dizzy'); owlBubble('الشبكة واقفة. اللي محفوظ شغال.', 6000); owlSay('offline'); });
+window.addEventListener('online', () => { owlMood('happy', 2000); owlBubble('رجعت الشبكة.', 3000); });
+owlLifeStart();
 window.addEventListener('load', () => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 });
